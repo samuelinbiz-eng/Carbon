@@ -4,8 +4,15 @@
 
 ## Fonctionnalités
 
-- Page d'accueil : liste des documents enregistrés (aperçu, date), création et suppression
-- Plusieurs documents, sauvegardés automatiquement dans le navigateur (localStorage)
+- Page d'accueil : liste des documents (aperçu, date), filtre de recherche, duplication, corbeille (30 jours)
+- Plusieurs documents, sauvegarde automatique (IndexedDB, repli localStorage) + quota affiché
+- Historique de versions (instantané toutes les 5 min, restauration en un clic)
+- Alerte si le document est ouvert dans un autre onglet
+- Imports : Word (.docx), Markdown, texte, HTML, document Carbon (.carbon.json)
+- Exports : PDF (impression), Word (.doc), Markdown (.md), PNG de la feuille, .carbon.json, lien de partage
+- En-tête, pied de page et numéros de page sur chaque page
+- Commentaires annotés sur le texte, notes de bas de page, table des matières navigable
+- Rechercher / remplacer avancé (casse, mot entier, tout remplacer, Ctrl+H)
 - Feuille A4 paginée ligne par ligne
 - Titre du document dans la barre du haut
 - Menus : FILE, EDIT, VIEW, INSERT, FORMAT, TOOLS, TABLE

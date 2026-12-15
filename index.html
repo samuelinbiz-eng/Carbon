@@ -18,31 +18,35 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 #top{height:46px;background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 14px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 #logo{height:32px;flex:none;background:#fff;border-radius:6px;padding:3px 5px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
-#top b{font-size:13px;font-weight:700}
 #new{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:6px}
-#new:hover{filter:brightness(1.08)}
+#new:hover{filter:brightness(1.15)}
 #new svg{width:14px;height:14px}
 #main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:22px 16px 40px}
-#hd{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+#hd{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 #hd h1{font-size:16px;margin:0}
-#hd span{font-size:11px;color:var(--mut)}
+#hd .sub{font-size:11px;color:var(--mut)}
+#tbs{display:flex;gap:4px}
+.tb{font-size:11px;padding:5px 10px;border-radius:5px;color:var(--mut)}
+.tb.on{background:var(--hov);color:var(--ink);font-weight:600}
+#sto{font-size:10px;color:var(--mut)}
+#flt{margin-left:auto;font:12px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:7px 10px;background:var(--bar);color:var(--ink);width:200px;outline:0}
+#flt:focus{box-shadow:inset 0 -2px 0 var(--ink)}
+#flt::placeholder{color:var(--mut)}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{position:relative;background:var(--bar);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px 14px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:110px;transition:transform .12s,box-shadow .12s}
 .card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
-.card:hover .del{opacity:1}
-.card .t{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:22px}
+.card .t{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:46px}
 .card .x{font-size:11px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
 .card .d{font-size:10px;color:var(--mut)}
-.card .del{position:absolute;top:10px;right:10px;width:24px;height:24px;display:grid;place-items:center;border-radius:4px;color:var(--mut);opacity:0;transition:opacity .12s}
-.card .del:hover{background:var(--hov);color:#e53935}
-.card .del svg{width:14px;height:14px}
+.card .acts{position:absolute;top:8px;right:8px;display:flex;gap:2px;opacity:0;transition:opacity .12s}
+.card:hover .acts{opacity:1}
+.acts button{width:24px;height:24px;display:grid;place-items:center;border-radius:4px;color:var(--mut)}
+.acts button:hover{background:var(--hov);color:var(--ink)}
+.acts svg{width:14px;height:14px}
 #empty{display:none;flex-direction:column;align-items:center;gap:12px;padding:70px 20px;color:var(--mut);text-align:center}
 #empty svg{width:44px;height:44px;stroke-width:1.5;color:var(--sb)}
 #empty p{margin:0;font-size:13px}
 #empty button{background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;display:flex;gap:6px;align-items:center}
-#flt{margin-left:auto;font:12px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:7px 10px;background:var(--bar);color:var(--ink);width:200px;outline:0}
-#flt:focus{box-shadow:inset 0 -2px 0 var(--ink)}
-#flt::placeholder{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -51,7 +55,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <button id="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouveau</button>
 </div>
 <div id="main">
-  <div id="hd"><h1>Mes documents</h1><span id="cnt"></span><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
+  <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="t">Corbeille</button></span><span class="sub" id="sto"></span><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
   <div id="grid"></div>
   <div id="empty">
     <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 11v6M9 14h6"/></svg>
@@ -61,26 +65,58 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 </div>
 <script>
 const $=s=>document.querySelector(s);
-function docsList(){try{return JSON.parse(localStorage.getItem('carbon.docs')||'[]')}catch(e){return[]}}
-function docsSave(l){try{localStorage.setItem('carbon.docs',JSON.stringify(l))}catch(e){}}
-function excerpt(id){try{const h=localStorage.getItem('carbon.doc.'+id)||'';const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim().replace(/\s+/g,' ').slice(0,140)}catch(e){return''}}
-function del(id,ev){ev.stopPropagation();const l=docsList(),m=l.find(x=>x.id===id);if(!confirm('Supprimer « '+((m&&m.t)||'Sans titre')+' » ?'))return;try{localStorage.removeItem('carbon.doc.'+id)}catch(e){}docsSave(l.filter(x=>x.id!==id));render()}
-function render(){
+let idb=null;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function idbOpen(){return new Promise(res=>{if(idb)return res(idb);try{const r=indexedDB.open('carbon',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs')};r.onsuccess=()=>{idb=r.result;res(idb)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+function idbGet(k){return idbOpen().then(db=>db?new Promise(res=>{const q=db.transaction('docs').objectStore('docs').get(k);q.onsuccess=()=>res(q.result==null?null:q.result);q.onerror=()=>res(null)}):Promise.resolve(lsGet('carbon.'+k)))}
+function idbSet(k,v){return idbOpen().then(db=>db?new Promise(res=>{const tx=db.transaction('docs','readwrite');tx.objectStore('docs').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>res()}):Promise.resolve(lsSet('carbon.'+k,v)))}
+function idbDel(k){return idbOpen().then(db=>db?new Promise(res=>{const tx=db.transaction('docs','readwrite');tx.objectStore('docs').delete(k);tx.oncomplete=()=>res();tx.onerror=()=>res()}):Promise.resolve(lsDel('carbon.'+k)))}
+function docsList(){try{return JSON.parse(lsGet('carbon.docs')||'[]')||[]}catch(e){return[]}}
+function docsSave(l){lsSet('carbon.docs',JSON.stringify(l))}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+async function migrate(){try{for(const m of docsList()){const k='doc.'+m.id,old=lsGet(k);if(old==null)continue;if(await idbGet(k)==null)await idbSet(k,old);lsDel(k)}}catch(e){}}
+function bodyText(h){const d=document.createElement('div');d.innerHTML=h||'';return (d.textContent||'').trim().replace(/\s+/g,' ').slice(0,140)}
+async function render(){
+ await migrate();
  const q=$('#flt').value.trim().toLowerCase();
- let l=docsList().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const view=$('#tbs .tb.on').dataset.v;
+ const now=Date.now();let l=docsList().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+ let purged=false;
+ l.forEach(m=>{if(m.del&&now-m.del>30*864e5){idbDel('doc.'+m.id);lsDel('carbon.vers.'+m.id);purged=true}});
+ if(purged){l=l.filter(m=>!m.del||now-m.del<=30*864e5);docsSave(l)}
  const tot=l.length;
- if(q)l=l.filter(m=>((m.t||'').toLowerCase().includes(q)||excerpt(m.id).toLowerCase().includes(q)));
+ l=l.filter(m=>view==='t'?m.del:!m.del);
+ const bodies=await Promise.all(l.map(m=>idbGet('doc.'+m.id).then(v=>v||'')));
+ const texts=l.map((m,i)=>bodyText(bodies[i]));
+ if(q){const k=l.map((m,i)=>((m.t||'')+' '+texts[i]).toLowerCase());l=l.filter((m,i)=>k[i].includes(q))}
  $('#grid').innerHTML='';
  $('#empty').style.display=l.length?'none':'flex';
- $('#emp').innerHTML=q?'Aucun document ne correspond au filtre.':'Aucun document pour le moment.<br>Créez-en un pour commencer à écrire.';
- $('#cnt').textContent=l.length?(l.length>1?l.length+' documents':'1 document'):(tot>1?'0 / '+tot+' documents':'');
- l.forEach(m=>{
+ $('#emp').innerHTML=q?'Aucun document ne correspond au filtre.':(view==='t'?'La corbeille est vide.':'Aucun document pour le moment.<br>Créez-en un pour commencer à écrire.');
+ $('#cnt').textContent=l.length?(l.length>1?l.length+' documents':'1 document'):(tot>1?'0 / '+tot:'');
+ l.forEach((m,i)=>{
   const c=document.createElement('div');c.className='card';
-  c.innerHTML='<div class="t"></div><div class="x"></div><div class="d"></div><button class="del" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>';
+  c.innerHTML='<div class="t"></div><div class="x"></div><div class="d"></div><div class="acts"></div>';
   c.querySelector('.t').textContent=m.t||'Untitled Document';
-  c.querySelector('.x').textContent=excerpt(m.id)||'Document vide';
-  c.querySelector('.d').textContent=m.ts?new Date(m.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+new Date(m.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
-  c.querySelector('.del').onclick=e=>del(m.id,e);
+  c.querySelector('.x').textContent=texts[i]||'Document vide';
+  c.querySelector('.d').textContent=m.ts?new Date(m.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+new Date(m.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(m.del?' · supprimé':''):'';
+  const acts=c.querySelector('.acts');
+  const ab=(svg,lbl,fn)=>{const b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';b.title=lbl;b.onclick=e=>{e.stopPropagation();fn()};acts.appendChild(b)};
+  if(view==='d'){
+   ab('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>','Mettre à la corbeille',()=>{
+    if(!confirm('Mettre « '+((m.t)||'Sans titre')+' » à la corbeille ?'))return;
+    m.del=Date.now();docsSave(docsList().map(x=>x.id===m.id?m:x));render()});
+   ab('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>','Dupliquer',async()=>{
+    const id=newId(),nl=docsList();nl.unshift({id,t:((m.t||'Document')+' (copie)').slice(0,120),ts:Date.now()});docsSave(nl);
+    const b=await idbGet('doc.'+m.id);if(b!=null)await idbSet('doc.'+id,b);render()});
+  }else{
+   ab('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>','Restaurer',()=>{
+    delete m.del;docsSave(docsList().map(x=>x.id===m.id?m:x));render()});
+   ab('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>','Supprimer définitivement',async()=>{
+    if(!confirm('Supprimer définitivement « '+(m.t||'Sans titre')+' » ?'))return;
+    await idbDel('doc.'+m.id);lsDel('carbon.vers.'+m.id);docsSave(docsList().filter(x=>x.id!==m.id));render()});
+  }
   c.onclick=()=>location.href='editeur.html?d='+encodeURIComponent(m.id);
   $('#grid').appendChild(c)
  })
@@ -88,6 +124,8 @@ function render(){
 $('#new').onclick=()=>location.href='editeur.html';
 $('#new2').onclick=()=>location.href='editeur.html';
 $('#flt').oninput=render;
+document.querySelectorAll('#tbs .tb').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tbs .tb').forEach(x=>x.classList.remove('on'));b.classList.add('on');render()});
+if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{if(e&&e.usage)$('#sto').textContent='· '+(e.usage/1048576).toFixed(1)+' Mo utilisés'}).catch(()=>{});
 render();
 </script>
 </body>
