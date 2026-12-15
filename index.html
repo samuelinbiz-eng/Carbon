@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #usr{display:flex;align-items:center}
 #usr .lin{background:var(--btn);color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:6px}
 #usr .lin:hover{filter:brightness(1.15)}
-.uav{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
+.uav{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;font-weight:700;overflow:hidden;display:grid;place-items:center}
 .pbtn{text-align:left;font-size:13px;padding:7px 10px;border-radius:6px;color:var(--ink)}
 .pbtn:hover{background:var(--hov)}
 #auth{display:none;flex-direction:column;gap:10px;background:var(--bar);border:1px solid var(--hov);border-radius:10px;padding:16px;margin-bottom:22px}
@@ -365,7 +365,7 @@ async function aiCreate(){const t=$('#aci').value.trim();if(!t||abusy)return;
 const GSVG='<img src="google.png" alt="" style="width:15px;height:15px;flex:none">',MSVG='<img src="microsoft.png" alt="" style="width:15px;height:15px;flex:none">';
 function usrUI(){const e=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
  if(!u)e.innerHTML='<button class="uic" id="lgo" title="Se connecter avec Google">'+GSVG+'</button><button class="uic" id="lgo2" title="Se connecter avec Microsoft">'+MSVG+'</button>';
- else{const n=u.displayName||u.email||'Compte';e.innerHTML='<button class="uav" title="'+esc(n)+'">'+esc((n[0]||'?').toUpperCase())+'</button>'}
+ else{const n=u.displayName||u.email||'Compte';const ini=esc((n[0]||'?').toUpperCase());const av=u.photoURL?'<img src="'+esc(u.photoURL)+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">':ini;e.innerHTML='<button class="uav" title="'+esc(n)+'">'+av+'</button>';const im=e.querySelector('img');if(im)im.onerror=function(){e.innerHTML='<button class="uav" title="'+esc(n)+'">'+ini+'</button>'}}
  const b1=$('#lgo');if(b1)b1.onclick=()=>authModal();
  const b2=$('#lgo2');if(b2)b2.onclick=()=>authModal();
  const b=e.querySelector('.uav');if(b)b.onclick=ev=>authPop(ev.currentTarget);
@@ -375,6 +375,7 @@ function usrUI(){const e=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
 firebase.initializeApp({apiKey:"AIzaSyCx8nNGrXVoaN25NC49pgtK5JU2k6AHsRU",authDomain:"carbon-91169.firebaseapp.com",projectId:"carbon-91169",storageBucket:"carbon-91169.firebasestorage.app",messagingSenderId:"707058114885",appId:"1:707058114885:web:6fde0915ffa53d8cba5e2c"});
 window.CLOUD={user:null,db:firebase.firestore(),auth:firebase.auth(),queue:{},merging:false,t:null};
 function cloudPath(){return CLOUD.db.collection('users').doc(CLOUD.user.uid).collection('docs')}
+async function cloudUserSync(u){if(!u)return;try{CLOUD.db.collection('users').doc(u.uid).set({email:u.email||'',name:u.displayName||'',photo:u.photoURL||'',lastLogin:new Date().toISOString()},{merge:true})}catch(e){}}
 function cloudPushDebounced(id){clearTimeout(CLOUD.queue[id]);CLOUD.queue[id]=setTimeout(()=>cloudPush(id),2000)}
 async function cloudPush(id){if(!CLOUD.user)return;try{const m=docsList().find(x=>x.id===id);if(!m)return;
  await cloudPath().doc(id).set({t:m.t||'',ts:m.ts||0,del:m.del||null,fav:m.fav||null,html:(await idbGet('doc.'+id))||''})}catch(e){}}
@@ -392,7 +393,7 @@ async function cloudPull(){if(!CLOUD.user)return;try{const snap=await cloudPath(
  if(window.render&&ch)render();usrUI()}catch(e){}}
 let upop=null;
 usrUI();
-CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull()}});
+CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull();cloudUserSync(u)}});
 function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
  CLOUD.auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p);toast('Connexion impossible : '+e.message)})}
 function cloudSignOut(){CLOUD.auth.signOut().catch(()=>{})}

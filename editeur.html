@@ -33,7 +33,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #menus button{font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--mut);padding:8px;border-radius:3px}
 #menus button:hover,#menus button.o{background:var(--hov);color:var(--ink)}
 #right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
-#av{width:22px;height:22px;border-radius:50%;background:var(--btn);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;margin-left:6px}#av{cursor:pointer}.pbtn{text-align:left;font-size:13px;padding:7px 10px;border-radius:6px;color:var(--ink)}.pbtn:hover{background:var(--hov)}
+#av{width:22px;height:22px;border-radius:50%;background:var(--btn);color:#fff;font-size:10px;font-weight:700;overflow:hidden;display:grid;place-items:center;margin-left:6px}#av{cursor:pointer}.pbtn{text-align:left;font-size:13px;padding:7px 10px;border-radius:6px;color:var(--ink)}.pbtn:hover{background:var(--hov)}
 #amk{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:none;align-items:center;justify-content:center}
 #amk.on{display:flex}
 #amk .card{background:var(--bar);color:var(--ink);border-radius:12px;padding:22px;width:min(380px,92vw);display:flex;flex-direction:column;gap:10px;text-align:center;position:relative}
@@ -88,6 +88,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #selbar{position:fixed;z-index:60;display:none;gap:2px;background:var(--bar);border:1px solid var(--sb);border-radius:8px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #selbar button{border:0;background:none;border-radius:6px;padding:4px 8px;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap}
 #selbar button:hover{background:var(--hov)}
+.kmath{cursor:pointer}.kmath .katex{font-size:1.05em}
 .m.a p{margin:4px 0}.m.a ul,.m.a ol{margin:4px 0;padding-left:18px}.m.a h1,.m.a h2,.m.a h3{font-size:13.5px;margin:8px 0 4px}.m.a blockquote{margin:4px 0;padding-left:8px;border-left:2px solid var(--sb)}
 .m.a code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--hov);padding:1px 4px;border-radius:3px}.m.a pre{background:var(--hov);padding:8px;border-radius:5px;overflow:auto}.m.a pre code{background:transparent;padding:0}
 .ib{display:block;margin-top:6px;color:var(--ink);font-size:12px;font-weight:700;text-decoration:underline}
@@ -122,6 +123,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
       <div class="g"><button class="b" id="prt" data-i="print" aria-label="Imprimer"></button></div>
       <div class="g"><button class="b" id="pnt" data-i="paint" aria-label="Pinceau de format"></button></div>
       <div class="g"><button class="b" id="cse" aria-label="Changer la casse" style="font-size:12px;font-weight:700">Aa</button><button class="b" id="emo" aria-label="Emojis et symboles"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5s1.2 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/></svg></button></div>
+      <div class="g"><button class="b" id="mth" title="Formule mathématique (LaTeX) — double-clic pour modifier" style="font-family:Georgia,serif;font-style:italic;font-weight:700">Σ</button></div>
       <div class="g"><button class="sel" id="fnt"><span id="fv">Plus Jakarta Sans</span><span data-i="dn"></span></button></div>
       <div class="g"><button class="sel" id="siz"><span id="sv">11pt</span></button><div class="ud"><button id="su" data-i="up" aria-label="Plus grand"></button><button id="sd" data-i="dn" aria-label="Plus petit"></button></div></div>
       <div class="g"><button class="b" data-c="bold" data-i="bold" aria-label="Gras"></button><button class="b" data-c="italic" data-i="italic" aria-label="Italique"></button><button class="b" data-c="underline" data-i="underline" aria-label="Souligné"></button></div>
@@ -605,7 +607,7 @@ async function openDoc(){
   ed.innerHTML=o.h||'<p><br></p>';$('#ttl').value=o.t||'Untitled Document';document.title=$('#ttl').value;history.replaceState(null,'',location.pathname+'?d='+DOCID);return}}catch(e){}
  DOCID=newId();l.unshift({id:DOCID,t:'Untitled Document',ts:Date.now()});docsSave(l);history.replaceState(null,'',location.pathname+'?d='+DOCID);
 }
-openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();aiAuto();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
+openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();renderMath();aiAuto();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
 /* chat Groq */
 const GU=()=>(lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1').replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,''),gm=$('#gm');let gkey='',hist=[],busy=false;
 try{gkey=localStorage.getItem('groqKey')||''}catch(e){}
@@ -627,7 +629,7 @@ const chatKey=()=>'carbon.chat.'+(DOCID||'x');
 function saveChat(){try{lsSet(chatKey(),JSON.stringify(hist.filter(m=>m.role==='user'||(m.role==='assistant'&&m.content)).slice(-60)))}catch(e){}}
 function loadChatHist(){try{hist=JSON.parse(lsGet(chatKey())||'[]')||[]}catch(e){hist=[]}
  if(hist.length){cmsg('s','— Discussion restaurée —');
-  hist.forEach(m=>{if(m.role==='user')cmsg('u',m.content);else if(m.role==='assistant'&&m.content){const d=cmsg('a','');d.innerHTML=(window.marked&&marked.parse)?marked.parse(m.content):esc(m.content)}});}
+  hist.forEach(m=>{if(m.role==='user')cmsg('u',m.content);else if(m.role==='assistant'&&m.content){const d=cmsg('a','');d.innerHTML=(window.marked&&marked.parse)?marked.parse(m.content):esc(m.content)}});kxLoad().then(()=>texMsg($('#cl')))}
  else cmsg('s','Nouvelle discussion pour ce document.')}
 function clearChat(){hist=[];try{lsDel(chatKey())}catch(e){}$('#cl').innerHTML='';cmsg('s','Discussion effacée.')}
 $('#cx').onclick=clearChat;
@@ -670,7 +672,7 @@ function cleanHtml(h){
   if(!OKT.test(t))return/^(script|style|iframe|object|embed)$/.test(t)?'':inner;
   if(/^(br|hr)$/.test(t))return'<'+t+'>';
   let st='';(n.getAttribute('style')||'').split(';').forEach(p=>{const i=p.indexOf(':');if(i<0)return;const k=p.slice(0,i).trim().toLowerCase(),v=p.slice(i+1).trim();if(SPR.test(k)&&v&&!/url|expression|[<>"]/i.test(v))st+=k+':'+v+';'});
-  return'<'+t+(st?' style="'+st+'"':'')+'>'+inner+'</'+t+'>'};
+  const dt=n.getAttribute&&n.getAttribute('data-tex');return'<'+t+(dt?' data-tex="'+dt.replace(/"/g,'&quot;')+'"':'')+(st?' style="'+st+'"':'')+'>'+inner+'</'+t+'>'};
  return[...d.body.childNodes].map(w).join('')}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const paras=t=>String(t).split(/\n+/).map(l=>'<p>'+esc(l)+'</p>').join('');
@@ -706,7 +708,7 @@ function runTool(n,a){
    else return'Erreur : action inconnue';
    aiSel=selOff();return'ok'}
   if(n==='insert_text'){placeCaret(a.position||'end');ex('insertHTML',paras(a.text||''));aiSel=selOff();return'ok'}
-  if(n==='insert_html'){placeCaret(a.position||'end');ex('insertHTML',cleanHtml(a.html||''));aiSel=selOff();return'ok'}
+  if(n==='insert_html'){placeCaret(a.position||'end');ex('insertHTML',cleanHtml(a.html||''));aiSel=selOff();renderMath();return'ok'}
   if(n==='replace_text'){commit();const f=a.find||'';if(!f)return'Erreur : texte vide';const tw=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT,{acceptNode:x=>(x.parentElement&&x.parentElement.closest('.hf'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),ns=[];let c=0;while(tw.nextNode())ns.push(tw.currentNode);
    ns.forEach(x=>{if(x.data.includes(f)){c+=x.data.split(f).length-1;x.data=x.data.split(f).join(a.replace||'')}});sync();aiSel=null;return c?c+' remplacement(s)':'Erreur : texte introuvable'}
   if(n==='insert_element'){placeCaret('cursor');const k=a.kind;
@@ -736,7 +738,7 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!CLOUD
  $('#ci').value='';cmsg('u',t);hist.push({role:'user',content:t});saveChat();busy=true;aiSel=null;
  try{
   for(let round=0;round<8;round++){
-   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
+   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…). Pour une formule mathématique, utilise insert_html avec <span class=\"kmath\" data-tex=\"FORMULE_LATEX\"></span> (LaTeX pur, sans $). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
    const out=cmsg('a','…');let acc='';const calls=[];
    const r=await fetch(GU()+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},body:JSON.stringify({model:gm.value,stream:true,tools:TOOLS,tool_choice:'auto',messages:[{role:'system',content:sys},...hist]})});
    if(!r.ok){out.remove();const tx=await r.text();throw new Error(r.status+' '+(r.status===404?'Modèle invalide — vérifiez le nom exact (ex. meta/muse-ember-1.1). ':(/tool/i.test(tx)?'Ce modèle gère mal les outils d’édition : essayez un autre modèle. ':'')+tx.slice(0,140)))}
@@ -748,7 +750,7 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!CLOUD
       if(dl.tool_calls)dl.tool_calls.forEach(tc=>{const i=tc.index||0,c=calls[i]||(calls[i]={id:'',name:'',args:''});if(tc.id)c.id=tc.id;if(tc.function){if(tc.function.name)c.name=tc.function.name;if(tc.function.arguments)c.args+=tc.function.arguments}})
      }catch(e){}}}
    const cl=calls.filter(Boolean);
-   if(!cl.length){hist.push({role:'assistant',content:acc});saveChat();if(acc){const b=document.createElement('button');b.className='ib';b.textContent='Insérer dans le document';b.onclick=()=>insertTxt(acc);out.appendChild(b)}else out.remove();break}
+   if(!cl.length){hist.push({role:'assistant',content:acc});saveChat();if(acc){const b=document.createElement('button');b.className='ib';b.textContent='Insérer dans le document';b.onclick=()=>insertTxt(acc);out.appendChild(b)}else out.remove();kxLoad().then(()=>texMsg(out));break}
    if(!acc)out.remove();
    cl.forEach((c,i)=>{if(!c.id)c.id='call_'+round+'_'+i});
    hist.push({role:'assistant',content:acc||null,tool_calls:cl.map(c=>({id:c.id,type:'function',function:{name:c.name,arguments:c.args||'{}'}}))});
@@ -761,6 +763,12 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!CLOUD
  busy=false}
 $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('#ci').addEventListener('input',()=>{const r=$('#cr'),b=$('#cs'),has=$('#ci').value.trim().length>0;if(has&&!r.classList.contains('rdy')){r.classList.add('rdy');b.style.animation='pop .3s ease';setTimeout(()=>b.style.animation='',320)}else if(!has){r.classList.remove('rdy');b.style.animation=''}});
 if(gkey)loadModels();else cmsg('s','Entrez votre clé API Groq pour démarrer.');
+/* formules mathematiques (KaTeX) */
+async function kxLoad(){if(!document.getElementById('kxcss')){const l=document.createElement('link');l.id='kxcss';l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(l)}if(!window.katex)await loadLib('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js');if(!window.renderMathInElement)await loadLib('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js')}
+async function renderMath(){try{await kxLoad();ed.querySelectorAll('span.kmath[data-tex]').forEach(el=>{if(el.dataset.done)return;try{katex.render(el.dataset.tex,el,{throwOnError:false});el.dataset.done='1';el.setAttribute('contenteditable','false')}catch(e){}})}catch(e){}}
+function texMsg(el){try{if(!window.katex||!window.renderMathInElement)return;renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}
+ed.addEventListener('dblclick',e=>{const k=e.target.closest&&e.target.closest('.kmath');if(!k)return;e.preventDefault();const t=prompt('Formule LaTeX :',k.dataset.tex||'');if(t==null)return;k.dataset.tex=t;k.dataset.done='';k.textContent=t;renderMath();sync()});
+$('#mth').onclick=async()=>{const s=getSelection();let tex=(s&&s.rangeCount&&!s.isCollapsed)?s.toString():'';if(!tex)tex=prompt('Formule LaTeX (ex. \\frac{a}{b}) :','')||'';if(!tex)return;ex('insertHTML','<span class="kmath" data-tex="'+esc(tex)+'">'+esc(tex)+'</span>');await renderMath();sync()};
 /* actions rapides sur la sélection */
 function curCtx(){const s=getSelection();if(!s||!s.rangeCount||!ed.contains(s.anchorNode))return'';
  const a=s.anchorNode,el=a.nodeType===1?a:a.parentElement,b=el&&el.closest?el.closest('p,h1,h2,h3,h4,li,td,th,blockquote'):null;if(!b||!ed.contains(b)||b.classList.contains('hf'))return'';
@@ -803,12 +811,13 @@ const GSVG='<img src="google.png" alt="" style="width:15px;height:15px;flex:none
 function usrUI(){const e=$('#av'),sp=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
  if(!u){if(sp)sp.innerHTML='<button class="uic" id="lgo" title="Se connecter avec Google">'+GSVG+'</button><button class="uic" id="lgo2" title="Se connecter avec Microsoft">'+MSVG+'</button>';
   e.style.display='none';const b1=$('#lgo');if(b1)b1.onclick=()=>authModal();const b2=$('#lgo2');if(b2)b2.onclick=()=>authModal()}
- else{if(sp)sp.innerHTML='';e.style.display='';e.textContent=((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase();
+ else{if(sp)sp.innerHTML='';e.style.display='';const ini=((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase();if(u.photoURL){e.innerHTML='<img src="'+esc(u.photoURL)+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';const im=e.querySelector('img');if(im)im.onerror=()=>{e.textContent=ini}}else e.textContent=ini;
   e.title=(u.displayName||'')+(u.email?' · '+u.email:'');e.onclick=ev=>authPop(ev.currentTarget)}}
 /* cloud Firebase (auth + firestore) */
 firebase.initializeApp({apiKey:"AIzaSyCx8nNGrXVoaN25NC49pgtK5JU2k6AHsRU",authDomain:"carbon-91169.firebaseapp.com",projectId:"carbon-91169",storageBucket:"carbon-91169.firebasestorage.app",messagingSenderId:"707058114885",appId:"1:707058114885:web:6fde0915ffa53d8cba5e2c"});
 window.CLOUD={user:null,db:firebase.firestore(),auth:firebase.auth(),queue:{},merging:false,t:null};
 function cloudPath(){return CLOUD.db.collection('users').doc(CLOUD.user.uid).collection('docs')}
+async function cloudUserSync(u){if(!u)return;try{CLOUD.db.collection('users').doc(u.uid).set({email:u.email||'',name:u.displayName||'',photo:u.photoURL||'',lastLogin:new Date().toISOString()},{merge:true})}catch(e){}}
 function cloudPushDebounced(id){clearTimeout(CLOUD.queue[id]);CLOUD.queue[id]=setTimeout(()=>cloudPush(id),2000)}
 async function cloudPush(id){if(!CLOUD.user)return;try{const m=docsList().find(x=>x.id===id);if(!m)return;
  await cloudPath().doc(id).set({t:m.t||'',ts:m.ts||0,del:m.del||null,fav:m.fav||null,html:(await idbGet('doc.'+id))||''})}catch(e){}}
@@ -819,14 +828,14 @@ async function cloudPull(){if(!CLOUD.user)return;try{const snap=await cloudPath(
   if((c.ts||0)>=(m.ts||0)){if((c.ts||0)>(m.ts||0)){m.t=c.t||m.t;m.ts=c.ts||m.ts;if(c.del)m.del=c.del;else delete m.del;if(c.fav)m.fav=c.fav;else delete m.fav;ch=true}
    const loc=await idbGet('doc.'+d.id);
    if(typeof c.html==='string'&&loc!==c.html){await idbSet('doc.'+d.id,c.html);
-    if(typeof DOCID!=='undefined'&&d.id===DOCID){commit();ed.innerHTML=c.html;aiSel=null;sync();toast('Document synchronisé depuis le cloud')}else if(window.render)render()}}}
+    if(typeof DOCID!=='undefined'&&d.id===DOCID){commit();ed.innerHTML=c.html;aiSel=null;sync();renderMath();toast('Document synchronisé depuis le cloud')}else if(window.render)render()}}}
  CLOUD.merging=true;if(ch)docsSave(l);setTimeout(()=>CLOUD.merging=false,200);
  const ids=new Set(snap.docs.map(d=>d.id));
  for(const m of l)if(!ids.has(m.id))cloudPush(m.id);
  if(window.render&&ch)render();usrUI()}catch(e){}}
 let upop=null;
 usrUI();
-CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull();aiAuto()}});
+CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull();cloudUserSync(u);aiAuto()}});
 function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
  CLOUD.auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p);toast('Connexion impossible : '+e.message)})}
 function cloudSignOut(){CLOUD.auth.signOut().catch(()=>{})}
