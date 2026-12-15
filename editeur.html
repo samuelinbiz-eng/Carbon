@@ -68,7 +68,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 .sw{display:grid;grid-template-columns:repeat(6,22px);gap:4px;padding:8px}.sw button{width:22px;height:22px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.15)}
 #chat{width:330px;flex:none;margin:12px 12px 12px 0;background:var(--bar);border-radius:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 #ch,#ck{display:flex;gap:6px;padding:10px;align-items:center}#ch{border-bottom:1px solid var(--hov)}
-#chat select,#chat input[type=password],#chat textarea{font-size:12px;border:1px solid var(--hov);border-radius:5px;padding:7px 8px;background:transparent;color:var(--ink);min-width:0;outline:0}
+#chat select,#chat input[type=password],#chat textarea,#chat input[type=url]{font-size:12px;border:1px solid var(--hov);border-radius:5px;padding:7px 8px;background:transparent;color:var(--ink);min-width:0;outline:0}#ck{flex-wrap:wrap}#gu{flex:1 1 100%}
 #chat select{flex:1}#gk{flex:1}#chat option{color:#222}
 .t{background:var(--btn);color:#fff;border-radius:5px;padding:7px 11px;font-size:11px;font-weight:600;flex:none;display:grid;place-items:center}
 #cs svg{width:15px;height:15px}
@@ -124,7 +124,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
   </div>
   <aside id="chat">
     <div id="ch"><select id="gm"><option value="">Modèles…</option></select><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
-    <div id="ck"><input id="gk" type="password" placeholder="Clé API Groq (gsk_…)" autocomplete="off"><button class="t" id="go">Charger</button></div>
+    <div id="ck"><input id="gu" type="url" placeholder="URL API (vide = Groq) — ex. https://apinex.bond/v1" autocomplete="off"><input id="gk" type="password" placeholder="Clé API (gsk_… / sk-…)" autocomplete="off"><button class="t" id="go">Charger</button></div>
     <div id="cl"></div>
     <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><textarea id="ci" rows="2" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
   </aside>
@@ -589,16 +589,17 @@ async function openDoc(){
 }
 openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();aiAuto();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
 /* chat Groq */
-const GU='https://api.groq.com/openai/v1',gm=$('#gm');let gkey='',hist=[],busy=false;
+const GU=()=>lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1',gm=$('#gm');let gkey='',hist=[],busy=false;
 try{gkey=localStorage.getItem('groqKey')||''}catch(e){}
-$('#gk').value=gkey;$('#ck').style.display=gkey?'none':'flex';
+$('#gk').value=gkey;$('#gu').value=lsGet('carbon.apiurl')||'';$('#ck').style.display=gkey?'none':'flex';
 function cmsg(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('#cl').appendChild(d);$('#cl').scrollTop=1e9;return d}
-async function loadModels(){const k=$('#gk').value.trim();if(!k)return cmsg('s','Entrez votre clé API Groq.');gkey=k;try{localStorage.setItem('groqKey',k)}catch(e){}
- try{const r=await fetch(GU+'/models',{headers:{Authorization:'Bearer '+k}});if(!r.ok)throw new Error(r.status);const j=await r.json();
+async function loadModels(){const k=$('#gk').value.trim();if(!k)return cmsg('s','Entrez votre clé API.');gkey=k;try{localStorage.setItem('groqKey',k)}catch(e){}
+ const u=$('#gu').value.trim().replace(/\/+$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');
+ try{const r=await fetch(GU()+'/models',{headers:{Authorization:'Bearer '+k}});if(!r.ok)throw new Error(r.status);const j=await r.json();
   const ms=j.data.filter(m=>m.active!==false&&!/whisper|tts|guard|orpheus|playai|embed/i.test(m.id)).map(m=>m.id).sort();
   let last='';try{last=localStorage.getItem('groqModel')||''}catch(e){}
   gm.innerHTML=ms.map(m=>'<option'+(m===last?' selected':'')+'>'+m+'</option>').join('');$('#ck').style.display='none';cmsg('s',ms.length+' modèles chargés.')
- }catch(e){cmsg('s','Chargement impossible ('+e.message+'). Vérifiez la clé et l’accès réseau.')}}
+ }catch(e){const f=lsGet('groqModel')||(lsGet('carbon.apiurl')?'gpt-6-luna':'');if(f){gm.innerHTML='<option>'+f+'</option>';cmsg('s','Liste des modèles indisponible — modèle « '+f+' » utilisé.')}else cmsg('s','Chargement impossible ('+e.message+'). Vérifiez la clé et l’accès réseau.')}}
 gm.onchange=()=>{try{localStorage.setItem('groqModel',gm.value)}catch(e){}};
 $('#go').onclick=loadModels;$('#kb').onclick=()=>{const c=$('#ck');c.style.display=c.style.display==='none'?'flex':'none'};
 const chatKey=()=>'carbon.chat.'+(DOCID||'x');
@@ -715,7 +716,7 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!gm.va
   for(let round=0;round<8;round++){
    const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'');
    const out=cmsg('a','…');let acc='';const calls=[];
-   const r=await fetch(GU+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},body:JSON.stringify({model:gm.value,stream:true,tools:TOOLS,tool_choice:'auto',messages:[{role:'system',content:sys},...hist]})});
+   const r=await fetch(GU()+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},body:JSON.stringify({model:gm.value,stream:true,tools:TOOLS,tool_choice:'auto',messages:[{role:'system',content:sys},...hist]})});
    if(!r.ok){out.remove();const tx=await r.text();throw new Error(r.status+' '+(/tool/i.test(tx)?'Ce modèle gère mal les outils d’édition : essayez un autre modèle (ex. llama-3.3-70b-versatile). ':'')+tx.slice(0,140))}
    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split('\n');buf=ls.pop();
