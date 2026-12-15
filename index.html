@@ -157,7 +157,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <div id="empty">
     <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 11v6M9 14h6"/></svg>
     <p id="emp"></p>
-    <button id="new2"><svg viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>Nouveau</button>
   </div>
 </div>
 <div id="amk"><div class="card"><button class="x" id="amkx">✕</button><h3>Connexion / Inscription</h3><p>Créez votre compte ou connectez-vous avec votre adresse email — vos documents seront sauvegardés dans le cloud et synchronisés sur tous vos appareils.</p><button class="pbig" id="mkg"><img src="google.png" alt="" style="width:15px;height:15px;flex:none">Continuer avec Google</button><button class="pbig" id="mkm"><img src="microsoft.png" alt="" style="width:15px;height:15px;flex:none">Continuer avec Microsoft</button><p style="font-size:11px">Si la connexion échoue : activez Google/Microsoft dans Firebase Console → Authentication, et ajoutez ce site aux domaines autorisés.</p></div></div>
@@ -287,7 +286,6 @@ const th=lsGet('carbon.thumbs')!=='0';
  })
 }
 $('#new').onclick=()=>location.href='editeur.html';
-$('#new2').onclick=()=>location.href='editeur.html';
 $('#imp').onclick=importHome;
 $('#exa').onclick=exportAll;
 $('#flt').oninput=render;
@@ -411,7 +409,7 @@ function authPop(a){upopClose();const u=CLOUD.user;const d=document.createElemen
   const m=document.createElement('button');m.className='pbtn';m.textContent='Continuer avec Microsoft';m.onclick=()=>{upopClose();cloudSignIn('ms')};d.append(g,m)}
  else{const h=document.createElement('div');h.style.cssText='padding:4px 8px 8px;font-size:12px;color:var(--mut);word-break:break-all';h.textContent=((u.displayName||'')+(u.email?' · '+u.email:''))||'Compte';d.appendChild(h);
   const b=document.createElement('button');b.className='pbtn';b.textContent='Se déconnecter';b.onclick=()=>{upopClose();cloudSignOut()};d.appendChild(b)}
- document.body.appendChild(d);const r=a.getBoundingClientRect();d.style.top=r.bottom+6+'px';d.style.right=Math.max(6,innerWidth-r.right)+'px';upop=d}
+ document.body.appendChild(d);const r=a.getBoundingClientRect(),z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;d.style.top=(r.bottom+6)/z+'px';d.style.right=Math.max(6,(innerWidth-r.right)/z)+'px';upop=d}
 
 const APILL={cv:'Rédige un CV moderne et professionnel : en-tête avec nom et coordonnées, poste visé, expériences, formations, compétences.',lettre:'Rédige une lettre formelle ',exo:'Crée une série d’exercices avec énoncés et corrigés sur le thème ',cr:'Rédige un compte rendu structuré de la réunion suivante : ',rapport:'Rédige un rapport détaillé et structuré sur le thème '};
 document.querySelectorAll('#apills button').forEach(b=>b.onclick=()=>{$('#aci').value=APILL[b.dataset.p]||'';$('#aci').focus();$('#aci').dispatchEvent(new Event('input'))});
