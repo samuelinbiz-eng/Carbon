@@ -32,14 +32,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #flt{margin-left:auto;font:12px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:7px 10px;background:var(--bar);color:var(--ink);width:200px;outline:0}
 #flt:focus{box-shadow:inset 0 -2px 0 var(--ink)}
 #flt::placeholder{color:var(--mut)}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.card{position:relative;background:var(--bar);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px 14px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:110px;transition:transform .12s,box-shadow .12s}
-.card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
-.card .t{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:46px}
-.card .x{font-size:11px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
-.card .d{font-size:10px;color:var(--mut)}
-.card .acts{position:absolute;top:8px;right:8px;display:flex;gap:2px;opacity:0;transition:opacity .12s}
-.card:hover .acts{opacity:1}
+.lbl{font-size:11px;color:var(--mut);margin:18px 0 8px;font-weight:600}
+#thumbs{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 10px}
+.thumb{flex:none;width:150px;cursor:pointer}
+.thumb .box{width:148px;height:196px;overflow:hidden;position:relative;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.15);transition:transform .12s,box-shadow .12s}
+.thumb:hover .box{transform:translateY(-2px);box-shadow:0 5px 14px rgba(0,0,0,.22)}
+.thumb .box .pg{position:absolute;top:0;left:0;width:794px;min-height:1123px;padding:96px;background:#fff;color:#222;font:11pt/1.4 'Plus Jakarta Sans',Arial,sans-serif;word-wrap:break-word;transform:scale(.186);transform-origin:0 0}
+.pg p{margin:0 0 8px}.pg h1{font-size:22pt;margin:0 0 8px}.pg h2{font-size:16pt;margin:0 0 8px}.pg h3{font-size:13pt;margin:0 0 8px}
+.pg table{border-collapse:collapse;margin:8px 0}.pg td,.pg th{border:1px solid #bbb;padding:6px 10px}
+.pg img{max-width:100%}.pg blockquote{margin:0 0 8px 40px}.pg ul,.pg ol{margin:0 0 8px;padding-left:28px}.pg hr{border:0;border-top:1px solid #ccc}
+.thumb .tc{font-size:10px;color:var(--mut);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;align-items:center;gap:14px;background:var(--bar);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.row:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.row:hover .acts{opacity:1}
+.row .ic-doc{width:34px;height:44px;flex:none;border:1px solid var(--hov);border-radius:3px;display:grid;place-items:center;color:var(--mut);background:#fff}
+.row .ic-doc svg{width:16px;height:16px}
+.row .info{flex:1;min-width:0}
+.row .t{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .x{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.row .d{font-size:10px;color:var(--mut);flex:none;text-align:right}
+.row .acts{display:flex;gap:2px;opacity:0;transition:opacity .12s}
 .acts button{width:24px;height:24px;display:grid;place-items:center;border-radius:4px;color:var(--mut)}
 .acts button:hover{background:var(--hov);color:var(--ink)}
 .acts svg{width:14px;height:14px}
@@ -56,7 +68,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 </div>
 <div id="main">
   <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="t">Corbeille</button></span><span class="sub" id="sto"></span><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
-  <div id="grid"></div>
+  <div id="thumbs-wrap">
+    <div class="lbl">Aperçus</div>
+    <div id="thumbs"></div>
+  </div>
+  <div class="lbl" id="list-lbl">Documents</div>
+  <div id="list"></div>
   <div id="empty">
     <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 11v6M9 14h6"/></svg>
     <p id="emp"></p>
@@ -78,6 +95,7 @@ function docsSave(l){lsSet('carbon.docs',JSON.stringify(l))}
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 async function migrate(){try{for(const m of docsList()){const k='doc.'+m.id,old=lsGet(k);if(old==null)continue;if(await idbGet(k)==null)await idbSet(k,old);lsDel(k)}}catch(e){}}
 function bodyText(h){const d=document.createElement('div');d.innerHTML=h||'';return (d.textContent||'').trim().replace(/\s+/g,' ').slice(0,140)}
+function fdate(ts){return ts?new Date(ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}
 async function render(){
  await migrate();
  const q=$('#flt').value.trim().toLowerCase();
@@ -91,17 +109,29 @@ async function render(){
  const bodies=await Promise.all(l.map(m=>idbGet('doc.'+m.id).then(v=>v||'')));
  const texts=l.map((m,i)=>bodyText(bodies[i]));
  if(q){const k=l.map((m,i)=>((m.t||'')+' '+texts[i]).toLowerCase());l=l.filter((m,i)=>k[i].includes(q))}
- $('#grid').innerHTML='';
+ $('#thumbs').innerHTML='';
+ $('#list').innerHTML='';
+ $('#thumbs-wrap').style.display=l.length?'block':'none';
+ $('#list-lbl').style.display=l.length?'block':'none';
  $('#empty').style.display=l.length?'none':'flex';
  $('#emp').innerHTML=q?'Aucun document ne correspond au filtre.':(view==='t'?'La corbeille est vide.':'Aucun document pour le moment.<br>Créez-en un pour commencer à écrire.');
  $('#cnt').textContent=l.length?(l.length>1?l.length+' documents':'1 document'):(tot>1?'0 / '+tot:'');
+ const openDoc=id=>location.href='editeur.html?d='+encodeURIComponent(id);
  l.forEach((m,i)=>{
-  const c=document.createElement('div');c.className='card';
-  c.innerHTML='<div class="t"></div><div class="x"></div><div class="d"></div><div class="acts"></div>';
-  c.querySelector('.t').textContent=m.t||'Untitled Document';
-  c.querySelector('.x').textContent=texts[i]||'Document vide';
-  c.querySelector('.d').textContent=m.ts?new Date(m.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+new Date(m.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(m.del?' · supprimé':''):'';
-  const acts=c.querySelector('.acts');
+  const html=bodies[i];
+  const thumb=document.createElement('div');thumb.className='thumb';
+  thumb.innerHTML='<div class="box"><div class="pg"></div></div><div class="tc"></div>';
+  thumb.querySelector('.tc').textContent=m.t||'Untitled Document';
+  const pg=thumb.querySelector('.pg');pg.innerHTML=html||'';
+  thumb.onclick=()=>openDoc(m.id);
+  $('#thumbs').appendChild(thumb);
+  [...pg.children].forEach(el=>{if(el.offsetTop>1300)el.remove()});
+  const row=document.createElement('div');row.className='row';
+  row.innerHTML='<div class="ic-doc"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="info"><div class="t"></div><div class="x"></div></div><div class="acts"></div><div class="d"></div>';
+  row.querySelector('.t').textContent=m.t||'Untitled Document';
+  row.querySelector('.x').textContent=texts[i]||'Document vide';
+  row.querySelector('.d').textContent=fdate(m.ts)+(m.del?' · supprimé':'');
+  const acts=row.querySelector('.acts');
   const ab=(svg,lbl,fn)=>{const b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';b.title=lbl;b.onclick=e=>{e.stopPropagation();fn()};acts.appendChild(b)};
   if(view==='d'){
    ab('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>','Mettre à la corbeille',()=>{
@@ -117,8 +147,8 @@ async function render(){
     if(!confirm('Supprimer définitivement « '+(m.t||'Sans titre')+' » ?'))return;
     await idbDel('doc.'+m.id);lsDel('carbon.vers.'+m.id);docsSave(docsList().filter(x=>x.id!==m.id));render()});
   }
-  c.onclick=()=>location.href='editeur.html?d='+encodeURIComponent(m.id);
-  $('#grid').appendChild(c)
+  row.onclick=()=>openDoc(m.id);
+  $('#list').appendChild(row)
  })
 }
 $('#new').onclick=()=>location.href='editeur.html';
