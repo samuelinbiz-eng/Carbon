@@ -589,12 +589,12 @@ async function openDoc(){
 }
 openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();aiAuto();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
 /* chat Groq */
-const GU=()=>lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1',gm=$('#gm');let gkey='',hist=[],busy=false;
+const GU=()=>(lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1').replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,''),gm=$('#gm');let gkey='',hist=[],busy=false;
 try{gkey=localStorage.getItem('groqKey')||''}catch(e){}
 $('#gk').value=gkey;$('#gu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#gadv2').style.display='flex';$('#ck').style.display=gkey?'none':'flex';
 function cmsg(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('#cl').appendChild(d);$('#cl').scrollTop=1e9;return d}
 async function loadModels(){const k=$('#gk').value.trim();if(!k)return cmsg('s','Entrez votre clé API.');gkey=k;try{localStorage.setItem('groqKey',k)}catch(e){}
- const u=$('#gu').value.trim().replace(/\/+$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');
+ const u=$('#gu').value.trim().replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');
  try{const r=await fetch(GU()+'/models',{headers:{Authorization:'Bearer '+k}});if(!r.ok)throw new Error(r.status);const j=await r.json();
   const ms=j.data.filter(m=>m.active!==false&&!/whisper|tts|guard|orpheus|playai|embed/i.test(m.id)).map(m=>m.id).sort();
   let last='';try{last=localStorage.getItem('groqModel')||''}catch(e){}

@@ -264,7 +264,7 @@ document.addEventListener('keydown',e=>{const tg=(e.target.tagName||'').toLowerC
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#flt').focus()}
  if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();location.href='editeur.html'}});
 /* assistant IA — création de documents */
-const AGU=()=>lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1',agm=$('#agm'),agk=lsGet('groqKey')||'';let abusy=false;
+const AGU=()=>(lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1').replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,''),agm=$('#agm'),agk=lsGet('groqKey')||'';let abusy=false;
 function ams(t){const d=document.createElement('div');d.className='ms';d.textContent=t;$('#acl').appendChild(d);$('#acl').scrollTop=1e9;return d}
 function amu(t){const d=document.createElement('div');d.className='mu';d.textContent=t;$('#acl').appendChild(d);$('#acl').scrollTop=1e9}
 async function loadAModels(){try{const r=await fetch(AGU()+'/models',{headers:{Authorization:'Bearer '+agk}});if(!r.ok)throw new Error(r.status);const j=await r.json();
@@ -272,7 +272,7 @@ async function loadAModels(){try{const r=await fetch(AGU()+'/models',{headers:{A
  const last=lsGet('groqModel')||'';$('#agl').innerHTML=ms.map(m=>'<option value="'+m+'">').join('');agm.value=last&&ms.includes(last)?last:(ms[0]||'')}catch(e){ams('Clé invalide ou réseau indisponible.')}}
 $('#agu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#aadv2').style.display='flex';if(agk){$('#akr').style.display='none';loadAModels()}
 agm.onchange=()=>lsSet('groqModel',agm.value);
-$('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;const u=$('#agu').value.trim().replace(/\/+$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');lsSet('groqKey',k);location.reload()};
+$('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;const u=$('#agu').value.trim().replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');lsSet('groqKey',k);location.reload()};
 $('#aadv').onclick=()=>{const d=$('#aadv2');d.style.display=d.style.display==='none'?'flex':'none'};
 document.querySelectorAll('#achips .chip').forEach(c=>c.onclick=()=>{$('#agu').value=c.dataset.u;$('#agk').focus()});
 $('#agk').addEventListener('keydown',e=>{if(e.key==='Enter')$('#ago').click()});
