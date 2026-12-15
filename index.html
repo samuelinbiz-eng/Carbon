@@ -38,6 +38,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #auth .ab{display:flex;gap:8px;flex-wrap:wrap}
 .pbig{display:flex;align-items:center;gap:8px;background:var(--bar);border:1px solid var(--sb);border-radius:6px;padding:9px 14px;font-size:12px;font-weight:600;color:var(--ink)}
 .pbig:hover{border-color:var(--ink)}
+#amk{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:none;align-items:center;justify-content:center}
+#amk.on{display:flex}
+#amk .card{background:var(--bar);color:var(--ink);border-radius:12px;padding:22px;width:min(380px,92vw);display:flex;flex-direction:column;gap:10px;text-align:center;position:relative}
+#amk h3{margin:0;font-size:16px}
+#amk p{margin:0;font-size:12px;color:var(--mut)}
+#amk .pbig{justify-content:center}
+#amk .x{position:absolute;top:8px;right:10px;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--mut);font-size:14px}
+#amk .x:hover{background:var(--hov);color:var(--ink)}
 .uic{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--hov);background:var(--bar)}
 .uic:hover{border-color:var(--ink)}
 #new svg,#imp svg{width:14px;height:14px}
@@ -117,7 +125,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 </div>
 <div id="main">
 <div id="ai">
-  <div id="aih"><input id="agm" list="agl" placeholder="Modèle" autocomplete="off"><datalist id="agl"></datalist></div>
+  <div id="aih"><input id="agm" list="agl" placeholder="Modèle (liste ou saisi à la main)" autocomplete="off"><datalist id="agl"></datalist></div>
   <div id="acl"></div>
   <div id="akr"><input id="agk" type="password" placeholder="Clé API" autocomplete="off"><button class="abtn" id="ago">OK</button><button class="lk" id="aadv">API personnalisée</button><div id="aadv2" style="display:none"><input id="agu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="achips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
   <div id="asug"></div>
@@ -143,6 +151,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <button id="new2"><svg viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>Nouveau</button>
   </div>
 </div>
+<div id="amk"><div class="card"><button class="x" id="amkx">✕</button><h3>Connexion / Inscription</h3><p>Créez votre compte ou connectez-vous avec votre adresse email — vos documents seront sauvegardés dans le cloud et synchronisés sur tous vos appareils.</p><button class="pbig" id="mkg"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5H1.4v3C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.3-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4v-3H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.6l3.8 3c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>Continuer avec Google</button><button class="pbig" id="mkm"><svg viewBox="0 0 23 23" width="15" height="15"><rect width="10" height="10" fill="#f25022"/><rect x="12" width="10" height="10" fill="#7fba00"/><rect y="12" width="10" height="10" fill="#00a4ed"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>Continuer avec Microsoft</button><p style="font-size:10px">Si la connexion échoue : activez Google/Microsoft dans Firebase Console → Authentication, et ajoutez ce site aux domaines autorisés.</p></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -294,7 +303,8 @@ function amu(t){const d=document.createElement('div');d.className='mu';d.textCon
 async function loadAModels(){try{const r=await fetch(AGU()+'/models',{headers:{Authorization:'Bearer '+agk}});if(!r.ok)throw new Error(r.status);const j=await r.json();
  const ms=j.data.filter(m=>m.active!==false&&!/whisper|tts|guard|orpheus|playai|embed/i.test(m.id)).map(m=>m.id).sort();
  const last=lsGet('groqModel')||'';$('#agl').innerHTML=ms.map(m=>'<option value="'+m+'">').join('');agm.value=last&&ms.includes(last)?last:(ms[0]||'')}catch(e){}}
-$('#agu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#aadv2').style.display='flex';if(agk){$('#akr').style.display='none';loadAModels()}
+$('#agu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#aadv2').style.display='flex';if(!agm.value){const lm=lsGet('groqModel');if(lm)agm.value=lm}
+if(agk){$('#akr').style.display='none';loadAModels()}
 agm.onchange=()=>lsSet('groqModel',agm.value);
 $('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;const u=$('#agu').value.trim().replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');lsSet('groqKey',k);location.reload()};
 $('#aadv').onclick=()=>{const d=$('#aadv2');d.style.display=d.style.display==='none'?'flex':'none'};
@@ -346,8 +356,8 @@ const GSVG='<svg viewBox="0 0 24 24" width="15" height="15"><path fill="#4285F4"
 function usrUI(){const e=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
  if(!u)e.innerHTML='<button class="uic" id="lgo" title="Se connecter avec Google">'+GSVG+'</button><button class="uic" id="lgo2" title="Se connecter avec Microsoft">'+MSVG+'</button>';
  else{const n=u.displayName||u.email||'Compte';e.innerHTML='<button class="uav" title="'+esc(n)+'">'+esc((n[0]||'?').toUpperCase())+'</button>'}
- const b1=$('#lgo');if(b1)b1.onclick=()=>cloudSignIn('g');
- const b2=$('#lgo2');if(b2)b2.onclick=()=>cloudSignIn('ms');
+ const b1=$('#lgo');if(b1)b1.onclick=()=>authModal();
+ const b2=$('#lgo2');if(b2)b2.onclick=()=>authModal();
  const b=e.querySelector('.uav');if(b)b.onclick=ev=>authPop(ev.currentTarget)}
  const au=$('#auth');if(au){au.style.display=u?'none':'flex';
   if(!u){$('#lgg').onclick=()=>cloudSignIn('g');$('#lgm').onclick=()=>cloudSignIn('ms')}}
@@ -375,6 +385,12 @@ CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull()}});
 function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
  CLOUD.auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p);toast('Connexion impossible : '+e.message)})}
 function cloudSignOut(){CLOUD.auth.signOut().catch(()=>{})}
+function authModal(){const m=document.getElementById('amk');if(m)m.classList.add('on')}
+(function(){const m=document.getElementById('amk');if(!m)return;
+ const x=document.getElementById('amkx');if(x)x.onclick=()=>m.classList.remove('on');
+ m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('on')});
+ const g=document.getElementById('mkg');if(g)g.onclick=()=>{m.classList.remove('on');cloudSignIn('g')};
+ const mm=document.getElementById('mkm');if(mm)mm.onclick=()=>{m.classList.remove('on');cloudSignIn('ms')}})();
 let upop=null;function upopClose(){if(upop){upop.remove();upop=null}}
 document.addEventListener('mousedown',e=>{if(upop&&!upop.contains(e.target)&&!e.target.closest('.uav'))upopClose()});
 function authPop(a){upopClose();const u=CLOUD.user;const d=document.createElement('div');

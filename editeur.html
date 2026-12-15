@@ -33,7 +33,15 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #menus button{font-size:9px;font-weight:700;letter-spacing:.4px;color:var(--mut);padding:8px;border-radius:3px}
 #menus button:hover,#menus button.o{background:var(--hov);color:var(--ink)}
 #right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
-#av{width:22px;height:22px;border-radius:50%;background:var(--btn);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;margin-left:6px}#av{cursor:pointer}.pbtn{text-align:left;font-size:12px;padding:7px 10px;border-radius:6px;color:var(--ink)}.pbtn:hover{background:var(--hov)}.uic{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--hov);background:var(--bar)}
+#av{width:22px;height:22px;border-radius:50%;background:var(--btn);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;margin-left:6px}#av{cursor:pointer}.pbtn{text-align:left;font-size:12px;padding:7px 10px;border-radius:6px;color:var(--ink)}.pbtn:hover{background:var(--hov)}
+#amk{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:none;align-items:center;justify-content:center}
+#amk.on{display:flex}
+#amk .card{background:var(--bar);color:var(--ink);border-radius:12px;padding:22px;width:min(380px,92vw);display:flex;flex-direction:column;gap:10px;text-align:center;position:relative}
+#amk h3{margin:0;font-size:16px}
+#amk p{margin:0;font-size:12px;color:var(--mut)}
+#amk .pbig{justify-content:center}
+#amk .x{position:absolute;top:8px;right:10px;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--mut);font-size:14px}
+#amk .x:hover{background:var(--hov);color:var(--ink)}.uic{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--hov);background:var(--bar)}
 .uic:hover{border-color:var(--ink)}
 #usr{display:flex;gap:4px;align-items:center}
 #main{flex:1;display:flex;min-height:0}
@@ -125,7 +133,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
     <div id="scroll"><div id="wrap"><div id="page" contenteditable="true" spellcheck="true"><p><br></p></div></div></div>
   </div>
   <aside id="chat">
-    <div id="ch"><input id="gm" list="gml" placeholder="Modèle" autocomplete="off"><datalist id="gml"></datalist><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
+    <div id="ch"><input id="gm" list="gml" placeholder="Modèle (liste ou saisi à la main)" autocomplete="off"><datalist id="gml"></datalist><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
     <div id="ck"><input id="gk" type="password" placeholder="Clé API" autocomplete="off"><button class="t" id="go">OK</button><button class="lk" id="gadv">API personnalisée</button><div id="gadv2" style="display:none"><input id="gu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="gchips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
     <div id="cl"></div>
     <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><textarea id="ci" rows="2" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
@@ -133,6 +141,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
 </div>
 <input type="file" id="fi" accept="image/*" hidden>
 <div id="toast"></div>
+<div id="amk"><div class="card"><button class="x" id="amkx">✕</button><h3>Connexion / Inscription</h3><p>Créez votre compte ou connectez-vous avec votre adresse email — vos documents seront sauvegardés dans le cloud et synchronisés sur tous vos appareils.</p><button class="pbig" id="mkg"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5H1.4v3C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.3-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4v-3H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.6l3.8 3c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>Continuer avec Google</button><button class="pbig" id="mkm"><svg viewBox="0 0 23 23" width="15" height="15"><rect width="10" height="10" fill="#f25022"/><rect x="12" width="10" height="10" fill="#7fba00"/><rect y="12" width="10" height="10" fill="#00a4ed"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>Continuer avec Microsoft</button><p style="font-size:10px">Si la connexion échoue : activez Google/Microsoft dans Firebase Console → Authentication, et ajoutez ce site aux domaines autorisés.</p></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -597,7 +606,7 @@ openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();aiAuto();if(docum
 /* chat Groq */
 const GU=()=>(lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1').replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,''),gm=$('#gm');let gkey='',hist=[],busy=false;
 try{gkey=localStorage.getItem('groqKey')||''}catch(e){}
-$('#gk').value=gkey;$('#gu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#gadv2').style.display='flex';$('#ck').style.display=gkey?'none':'flex';
+$('#gk').value=gkey;$('#gu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#gadv2').style.display='flex';$('#ck').style.display=gkey?'none':'flex';if(!gm.value){const lm=lsGet('groqModel');if(lm)gm.value=lm}
 function cmsg(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('#cl').appendChild(d);$('#cl').scrollTop=1e9;return d}
 async function loadModels(){const k=$('#gk').value.trim();if(!k)return cmsg('s','Entrez votre clé API.');gkey=k;try{localStorage.setItem('groqKey',k)}catch(e){}
  const u=$('#gu').value.trim().replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');
@@ -752,7 +761,7 @@ if(gkey)loadModels();else cmsg('s','Entrez votre clé API Groq pour démarrer.')
 const GSVG='<svg viewBox="0 0 24 24" width="15" height="15"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5H1.4v3C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.3-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4v-3H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.6l3.8 3c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>',MSVG='<svg viewBox="0 0 23 23" width="14" height="14"><rect width="10" height="10" fill="#f25022"/><rect x="12" width="10" height="10" fill="#7fba00"/><rect y="12" width="10" height="10" fill="#00a4ed"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>';
 function usrUI(){const e=$('#av'),sp=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
  if(!u){if(sp)sp.innerHTML='<button class="uic" id="lgo" title="Se connecter avec Google">'+GSVG+'</button><button class="uic" id="lgo2" title="Se connecter avec Microsoft">'+MSVG+'</button>';
-  e.style.display='none';const b1=$('#lgo');if(b1)b1.onclick=()=>cloudSignIn('g');const b2=$('#lgo2');if(b2)b2.onclick=()=>cloudSignIn('ms')}
+  e.style.display='none';const b1=$('#lgo');if(b1)b1.onclick=()=>authModal();const b2=$('#lgo2');if(b2)b2.onclick=()=>authModal()}
  else{if(sp)sp.innerHTML='';e.style.display='';e.textContent=((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase();
   e.title=(u.displayName||'')+(u.email?' · '+u.email:'');e.onclick=ev=>authPop(ev.currentTarget)}}
 /* cloud Firebase (auth + firestore) */
@@ -779,6 +788,12 @@ CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull()}});
 function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
  CLOUD.auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p);toast('Connexion impossible : '+e.message)})}
 function cloudSignOut(){CLOUD.auth.signOut().catch(()=>{})}
+function authModal(){const m=document.getElementById('amk');if(m)m.classList.add('on')}
+(function(){const m=document.getElementById('amk');if(!m)return;
+ const x=document.getElementById('amkx');if(x)x.onclick=()=>m.classList.remove('on');
+ m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('on')});
+ const g=document.getElementById('mkg');if(g)g.onclick=()=>{m.classList.remove('on');cloudSignIn('g')};
+ const mm=document.getElementById('mkm');if(mm)mm.onclick=()=>{m.classList.remove('on');cloudSignIn('ms')}})();
 let upop=null;function upopClose(){if(upop){upop.remove();upop=null}}
 document.addEventListener('mousedown',e=>{if(upop&&!upop.contains(e.target)&&!e.target.closest('.uav'))upopClose()});
 function authPop(a){upopClose();const u=CLOUD.user;const d=document.createElement('div');
