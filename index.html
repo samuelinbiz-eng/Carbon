@@ -358,9 +358,9 @@ function usrUI(){const e=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
  else{const n=u.displayName||u.email||'Compte';e.innerHTML='<button class="uav" title="'+esc(n)+'">'+esc((n[0]||'?').toUpperCase())+'</button>'}
  const b1=$('#lgo');if(b1)b1.onclick=()=>authModal();
  const b2=$('#lgo2');if(b2)b2.onclick=()=>authModal();
- const b=e.querySelector('.uav');if(b)b.onclick=ev=>authPop(ev.currentTarget)}
+ const b=e.querySelector('.uav');if(b)b.onclick=ev=>authPop(ev.currentTarget);
  const au=$('#auth');if(au){au.style.display=u?'none':'flex';
-  if(!u){$('#lgg').onclick=()=>cloudSignIn('g');$('#lgm').onclick=()=>cloudSignIn('ms')}}
+  if(!u){$('#lgg').onclick=()=>cloudSignIn('g');$('#lgm').onclick=()=>cloudSignIn('ms')}}}
 /* cloud Firebase (auth + firestore) */
 firebase.initializeApp({apiKey:"AIzaSyCx8nNGrXVoaN25NC49pgtK5JU2k6AHsRU",authDomain:"carbon-91169.firebaseapp.com",projectId:"carbon-91169",storageBucket:"carbon-91169.firebasestorage.app",messagingSenderId:"707058114885",appId:"1:707058114885:web:6fde0915ffa53d8cba5e2c"});
 window.CLOUD={user:null,db:firebase.firestore(),auth:firebase.auth(),queue:{},merging:false,t:null};
