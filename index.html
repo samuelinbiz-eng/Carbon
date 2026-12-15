@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--ink);font:13px 'Plus Jakarta Sans',Arial,s
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 #top{height:52px;background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 14px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-#logo{height:38px;flex:none;background:#fff;border-radius:6px;padding:2px 5px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+#logo{height:38px;flex:none;background:#fff;border-radius:6px;padding:2px 5px}
 #new,#imp{display:flex;align-items:center;gap:6px;background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:6px}
 #new{margin-left:auto}
 #new:hover,#imp:hover{filter:brightness(1.15)}
@@ -62,6 +62,28 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #empty svg{width:44px;height:44px;stroke-width:1.5;color:var(--sb)}
 #empty p{margin:0;font-size:13px}
 #empty button{background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;display:flex;gap:6px;align-items:center}
+#ai{background:var(--bar);border:1px solid var(--hov);border-radius:10px;padding:14px;margin-bottom:20px}
+#aih{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+#aih .ai-ic{width:16px;height:16px;color:var(--blue)}
+#agm{margin-left:auto;font:11px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:4px 6px;background:var(--bar);color:var(--ink);outline:0;max-width:220px}
+#acl{display:flex;flex-direction:column;gap:6px;padding:6px 2px;max-height:220px;overflow:auto}
+#acl:empty{display:none}
+#acl .mu{align-self:flex-end;background:var(--hov);padding:6px 10px;border-radius:8px;font-size:12px;max-width:80%}
+#acl .ms{font-size:11px;color:var(--mut)}
+#akr{display:flex;gap:6px;margin-top:8px}
+#akr:empty{display:none}
+#agk{flex:1;border:1px solid var(--hov);border-radius:5px;padding:7px 10px;background:var(--bar);color:var(--ink);font:12px 'Plus Jakarta Sans',Arial,sans-serif;outline:0}
+#agk:focus{border-color:var(--blue)}
+.abtn{background:var(--btn);color:#fff;font-size:11px;font-weight:600;padding:7px 11px;border-radius:5px}
+#acr{display:flex;gap:6px;align-items:flex-end;border:1px solid var(--sb);padding:5px 5px 5px 10px;transition:border-color .2s}
+#acr:focus-within{border-color:var(--blue)}
+#aci{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font:12px/1.5 'Plus Jakarta Sans',Arial,sans-serif;padding:5px 0;max-height:110px}
+#aci::placeholder{color:var(--mut)}
+#acs{width:30px;height:30px;border-radius:4px;background:var(--btn);color:#fff;display:grid;place-items:center;flex:none;opacity:.45;transition:opacity .2s,transform .18s}
+#acr.rdy #acs{opacity:1}
+#acs:hover{transform:scale(1.08)}
+#acs:active{transform:scale(.9)}
+#acs svg{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -71,6 +93,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <button id="imp"><svg viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>Importer</button>
 </div>
 <div id="main">
+<div id="ai">
+  <div id="aih"><svg class="ai-ic" viewBox="0 0 24 24"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z"/></svg>Assistant IA<span class="sub" style="font-weight:400;font-size:11px;color:var(--mut)">— créez un document à partir d’une description</span><select id="agm"><option value="">Modèle…</option></select></div>
+  <div id="acl"></div>
+  <div id="akr"><input id="agk" type="password" placeholder="Clé API Groq (gsk_…)" autocomplete="off"><button class="abtn" id="ago">Charger</button></div>
+  <div id="acr"><textarea id="aci" rows="2" placeholder="Décrivez le document à créer… (ex. « Une lettre de motivation pour un stage en marketing »)"></textarea><button id="acs" aria-label="Créer le document"><svg viewBox="0 0 24 24"><path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg></button></div>
+</div>
   <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="f">Favoris</button><button class="tb" data-v="t">Corbeille</button></span><select id="srt" aria-label="Trier"><option value="r">Plus récents</option><option value="n">Nom (A→Z)</option></select><span class="sub" id="sto"></span><button class="tb" id="exa">Tout exporter</button><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
   <div id="thumbs-wrap">
     <div class="lbl">Aperçus</div>
@@ -208,6 +236,36 @@ $('#flt').oninput=render;
 $('#srt').onchange=render;
 document.querySelectorAll('#tbs .tb').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tbs .tb').forEach(x=>x.classList.remove('on'));b.classList.add('on');render()});
 if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{if(e&&e.usage)$('#sto').textContent='· '+(e.usage/1048576).toFixed(1)+' Mo utilisés'}).catch(()=>{});
+/* assistant IA — création de documents */
+const AGU='https://api.groq.com/openai/v1',agm=$('#agm'),agk=lsGet('groqKey')||'';let abusy=false;
+function ams(t){const d=document.createElement('div');d.className='ms';d.textContent=t;$('#acl').appendChild(d);$('#acl').scrollTop=1e9;return d}
+function amu(t){const d=document.createElement('div');d.className='mu';d.textContent=t;$('#acl').appendChild(d);$('#acl').scrollTop=1e9}
+async function loadAModels(){try{const r=await fetch(AGU+'/models',{headers:{Authorization:'Bearer '+agk}});if(!r.ok)throw new Error(r.status);const j=await r.json();
+ const ms=j.data.filter(m=>m.active!==false&&!/whisper|tts|guard|orpheus|playai|embed/i.test(m.id)).map(m=>m.id).sort();
+ const last=lsGet('groqModel')||'';agm.innerHTML=ms.map(m=>'<option'+(m===last?' selected':'')+'>'+m+'</option>').join('')}catch(e){ams('Clé invalide ou réseau indisponible.')}}
+if(agk){$('#akr').style.display='none';loadAModels()}
+agm.onchange=()=>lsSet('groqModel',agm.value);
+$('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;lsSet('groqKey',k);location.reload()};
+$('#aci').addEventListener('input',()=>$('#acr').classList.toggle('rdy',!!$('#aci').value.trim()));
+$('#aci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiCreate()}};
+$('#acs').onclick=aiCreate;
+async function aiCreate(){const t=$('#aci').value.trim();if(!t||abusy)return;
+ if(!agk){$('#akr').style.display='flex';$('#agk').focus();return ams('Entrez votre clé API Groq pour créer un document.')}
+ if(!agm.value)return ams('Choisissez un modèle.');
+ abusy=true;amu(t);$('#aci').value='';$('#acr').classList.remove('rdy');
+ const st=ams('Génération du document…');
+ try{const sys="Tu crées des documents. Réponds UNIQUEMENT avec le contenu HTML du document : h1 pour le titre principal, h2/h3 pour les sections, p, ul/ol/li, table/tr/td, b, i, u, blockquote. Pas de <html>, <head> ni <body>, pas de markdown, pas d'explication. Contenu riche, structuré et complet, en français.";
+  const r=await fetch(AGU+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+agk},body:JSON.stringify({model:agm.value,messages:[{role:'system',content:sys},{role:'user',content:t}],temperature:.7})});
+  if(!r.ok)throw new Error('Erreur '+r.status);
+  const j=await r.json();let h=(j.choices[0].message.content||'').trim();
+  h=h.replace(/^```(?:html)?\s*/i,'').replace(/```\s*$/,'').trim();
+  if(!/<[a-z][^>]*>/i.test(h))h='<p>'+h.replace(/\n+/g,'</p><p>')+'</p>';
+  const tm=h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const ti=((tm?tm[1].replace(/<[^>]+>/g,''):t).trim()||'Document IA').slice(0,80);
+  const id=await addDoc(ti,cleanHtml(h));
+  st.textContent='✓ « '+ti+' » créé — ouverture…';
+  setTimeout(()=>location.href='editeur.html?d='+encodeURIComponent(id),700)
+ }catch(e){abusy=false;st.textContent='Erreur : '+e.message}}
 render();
 </script>
 </body>
