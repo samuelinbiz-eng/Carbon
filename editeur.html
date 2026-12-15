@@ -10,7 +10,7 @@
 <style>
 :root{--bg:#e9edf1;--bar:#fff;--ink:#2d3440;--mut:#6b7482;--blue:#2f6fe4;--btn:#2d3440;--hov:#eef2f8;--sb:#c5ccd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1f242b;--bar:#2a3039;--ink:#e6e9ee;--mut:#98a1ae;--btn:#4a5361;--hov:#363d48;--sb:#4a5361}}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{zoom:1.1;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--sb);border-radius:10px;border:3px solid transparent;background-clip:content-box}
@@ -27,7 +27,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #ttl{border:0;background:transparent;font-size:13px;font-weight:600;color:var(--ink);width:170px;padding:5px 6px;outline:0;border-radius:4px;text-overflow:ellipsis}
 #ttl:hover{background:var(--hov)}#ttl:focus{background:var(--hov);box-shadow:inset 0 -2px 0 var(--ink)}
 #pen{width:24px;height:24px}#pen svg{width:12px;height:12px}
-#logo{height:32px;flex:none;display:block;background:#fff;border-radius:6px;padding:3px 5px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+#logo{height:38px;flex:none;display:block;background:#fff;border-radius:6px;padding:2px 5px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 #pill{font-size:7px;font-weight:700;letter-spacing:.5px;background:var(--hov);color:var(--mut);padding:3px 7px;border-radius:9px;min-width:44px;text-align:center;margin-left:4px}
 #menus{display:flex;gap:2px;overflow:auto;scrollbar-width:none;margin-left:14px;min-width:0}
 #menus button{font-size:9px;font-weight:700;letter-spacing:.4px;color:var(--mut);padding:8px;border-radius:3px}
@@ -419,9 +419,11 @@ async function exportShare(){const d={t:$('#ttl').value,html:cleanHTML()};const 
  const b=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const url=location.origin+location.pathname+'#doc='+b;
  if(navigator.share){try{await navigator.share({title:$('#ttl').value||'Document Carbon',url});return}catch(e){}}
  try{await navigator.clipboard.writeText(url);toast('Lien de partage copié ('+Math.round(url.length/1024)+' Ko)')}catch(e){prompt('Copiez ce lien :',url)}}
+async function dupDoc(){const h=cleanHTML();const id=newId(),l=docsList();l.unshift({id,t:($('#ttl').value||'Document')+' (copie)',ts:Date.now()});docsSave(l);await idbSet('doc.'+id,h);location.href='editeur.html?d='+id}
+async function trashDoc(){if(!confirm('Mettre ce document à la corbeille ?'))return;const l=docsList(),m=l.find(x=>x.id===DOCID);if(m){m.del=Date.now();docsSave(l)}location.href='./'}
 /* menus */
 const pbreak=()=>ex('insertHTML','<hr class="brk"><p><br></p>');
-const M={FILE:[['Nouveau document',()=>{commit();ed.innerHTML='<p><br></p>';$('#ttl').value='Untitled Document';sync()}],['Enregistrer',()=>{save();toast('Document enregistré')}],['Imprimer / PDF',()=>window.print()],['—',null],['Exporter → Word (.doc)',exportDocWord],['Exporter → Markdown (.md)',exportMd],['Exporter → PNG (page)',exportPng],['Exporter → Document (.carbon.json)',exportJson],['Exporter → Lien de partage',exportShare],['—',null],['Importer → Word (.docx)',()=>importFile('docx')],['Importer → Markdown / texte',()=>importFile('md')],['Importer → HTML',()=>importFile('html')],['Importer → Document (.carbon.json)',importJson]],
+const M={FILE:[['Nouveau document',()=>{commit();ed.innerHTML='<p><br></p>';$('#ttl').value='Untitled Document';sync()}],['Enregistrer',()=>{save();toast('Document enregistré')}],['Dupliquer le document',dupDoc],['Mettre à la corbeille',trashDoc],['—',null],['Imprimer / PDF',()=>window.print()],['—',null],['Exporter → Word (.doc)',exportDocWord],['Exporter → Markdown (.md)',exportMd],['Exporter → PNG (page)',exportPng],['Exporter → Document (.carbon.json)',exportJson],['Exporter → Lien de partage',exportShare],['—',null],['Importer → Word (.docx)',()=>importFile('docx')],['Importer → Markdown / texte',()=>importFile('md')],['Importer → HTML',()=>importFile('html')],['Importer → Document (.carbon.json)',importJson]],
 EDIT:[['Annuler',undo],['Rétablir',redo],['Rechercher / remplacer…',()=>searchDialog()],['Couper',()=>ex('cut')],['Copier',()=>ex('copy')],['Tout sélectionner',()=>ex('selectAll')]],
 VIEW:[['Zoom +',()=>setZ(zoom+10)],['Zoom −',()=>setZ(zoom-10)],['Zoom 100 %',()=>setZ(100)],['Ajuster à la largeur',fit],['Mode concentration',()=>document.body.classList.toggle('focus')]],
 INSERT:[['Saut de page',pbreak],['Ligne horizontale',()=>ex('insertHTML','<hr>')],['Date du jour',()=>ex('insertHTML',new Date().toLocaleDateString('fr-FR'))],['Image…',()=>$('#fi').click()],['Note de bas de page',addFootnote]],
