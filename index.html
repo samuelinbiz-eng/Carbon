@@ -9,6 +9,7 @@
 <style>
 :root{--bg:#e9edf1;--bar:#fff;--ink:#2d3440;--mut:#6b7482;--blue:#2f6fe4;--btn:#2d3440;--hov:#eef2f8;--sb:#c5ccd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1f242b;--bar:#2a3039;--ink:#e6e9ee;--mut:#98a1ae;--btn:#4a5361;--hov:#363d48;--sb:#4a5361}}
+:root[data-theme=dark]{--bg:#1f242b;--bar:#2a3039;--ink:#e6e9ee;--mut:#98a1ae;--btn:#4a5361;--hov:#363d48;--sb:#4a5361}
 html{zoom:1.1}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
@@ -17,11 +18,14 @@ html{zoom:1.1}
 body{background:var(--bg);color:var(--ink);font:13px 'Plus Jakarta Sans',Arial,sans-serif;margin:0;min-height:100vh;display:flex;flex-direction:column}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-#top{height:52px;background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 14px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#top{height:52px;background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 14px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.08);position:sticky;top:0;z-index:40}
 #logo{height:38px;flex:none;background:#fff;border-radius:6px;padding:2px 5px}
 #new,#imp{display:flex;align-items:center;gap:6px;background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:6px}
 #new{margin-left:auto}
 #new:hover,#imp:hover{filter:brightness(1.15)}
+#thm{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--mut)}
+#thm:hover{background:var(--hov);color:var(--ink)}
+#thm svg{width:16px;height:16px}
 #new svg,#imp svg{width:14px;height:14px}
 #main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:22px 16px 40px}
 #hd{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
@@ -95,7 +99,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 <div id="top">
   <img id="logo" src="logo.png" alt="Carbon">
   <button id="new"><svg viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>Nouveau</button>
-  <button id="imp"><svg viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>Importer</button>
+  <button id="imp"><svg viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>Importer</button><button id="thm" title="Thème clair / sombre"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
 </div>
 <div id="main">
 <div id="ai">
@@ -105,7 +109,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <div id="asug"></div>
   <div id="acr"><textarea id="aci" rows="1" placeholder="Décrivez le document à créer… (ex. « Une lettre de motivation pour un stage en marketing »)"></textarea><button id="acs" aria-label="Créer le document"><svg viewBox="0 0 24 24"><path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg></button></div>
 </div>
-  <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="f">Favoris</button><button class="tb" data-v="t">Corbeille</button></span><select id="srt" aria-label="Trier"><option value="r">Plus récents</option><option value="n">Nom (A→Z)</option></select><span class="sub" id="sto"></span><button class="tb" id="exa">Tout exporter</button><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
+  <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="f">Favoris</button><button class="tb" data-v="t">Corbeille</button></span><select id="srt" aria-label="Trier"><option value="r">Plus récents</option><option value="n">Nom (A→Z)</option><option value="s">Taille</option></select><span class="sub" id="sto"></span><button class="tb" id="ima">Tout importer</button><button class="tb" id="tth">Masquer aperçus</button><button class="tb" id="vdt" style="display:none">Vider la corbeille</button><button class="tb" id="exa">Tout exporter</button><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
   <div id="thumbs-wrap">
     <div class="lbl">Aperçus</div>
     <div id="thumbs"></div>
@@ -185,15 +189,20 @@ async function render(){
  const tot=l.length;
  l=l.filter(m=>view==='t'?m.del:(view==='f'?(!m.del&&m.fav):!m.del));
  const bodies=await Promise.all(l.map(m=>idbGet('doc.'+m.id).then(v=>v||'')));
+ if(srt==='s'){const idx=l.map((_,i)=>i).sort((a,b)=>(bodies[b]||'').length-(bodies[a]||'').length);const nl=idx.map(i=>l[i]);for(let i=0;i<l.length;i++){l[i]=nl[i];bodies[i]=bodies[idx[i]]}}
  const texts=l.map((m,i)=>bodyText(bodies[i]));
  if(q){const k=l.map((m,i)=>((m.t||'')+' '+texts[i]).toLowerCase());l=l.filter((m,i)=>k[i].includes(q))}
  $('#thumbs').innerHTML='';
  $('#list').innerHTML='';
- $('#thumbs-wrap').style.display=l.length?'block':'none';
- $('#list-lbl').style.display=l.length?'block':'none';
+const th=lsGet('carbon.thumbs')!=='0';
+  $('#thumbs-wrap').style.display=th&&l.length?'block':'none';
+  $('#list-lbl').style.display=th&&l.length?'block':'none';
+  $('#vdt').style.display=view==='t'&&l.length?'':'none';
  $('#empty').style.display=l.length?'none':'flex';
  $('#emp').innerHTML=q?'Aucun document ne correspond au filtre.':(view==='t'?'La corbeille est vide.':(view==='f'?'Aucun favori.<br>Cliquez sur l’étoile d’un document pour l’ajouter.':'Aucun document pour le moment.<br>Créez-en un pour commencer à écrire.'));
  $('#cnt').textContent=l.length?(l.length>1?l.length+' documents':'1 document'):(tot>1?'0 / '+tot:'');
+ const tw=texts.reduce((a,x)=>a+((x.match(/\S+/g)||[]).length),0);
+ $('#sto').textContent=(view!=='t'&&tot?tot+' document(s) · '+tw+' mots':'')+(stoTxt?' · '+stoTxt:'');
  const openDoc=id=>location.href='editeur.html?d='+encodeURIComponent(id);
  l.forEach((m,i)=>{
   const html=bodies[i];
@@ -230,6 +239,7 @@ async function render(){
     if(!confirm('Supprimer définitivement « '+(m.t||'Sans titre')+' » ?'))return;
     await idbDel('doc.'+m.id);lsDel('carbon.vers.'+m.id);docsSave(docsList().filter(x=>x.id!==m.id));render()});
   }
+  if(view!=='t')ab('<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/>','Exporter Word (.doc)',()=>dlWord(m.t,bodies[i]));
   row.onclick=()=>openDoc(m.id);
   $('#list').appendChild(row)
  })
@@ -241,7 +251,18 @@ $('#exa').onclick=exportAll;
 $('#flt').oninput=render;
 $('#srt').onchange=render;
 document.querySelectorAll('#tbs .tb').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tbs .tb').forEach(x=>x.classList.remove('on'));b.classList.add('on');render()});
-if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{if(e&&e.usage)$('#sto').textContent='· '+(e.usage/1048576).toFixed(1)+' Mo utilisés'}).catch(()=>{});
+let stoTxt='';
+if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{if(e&&e.usage){stoTxt=(e.usage/1048576).toFixed(1)+' Mo utilisés';render()}}).catch(()=>{});
+function dlWord(t,html){const e2=esc(t||'Document');const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+e2+'</title></head><body>'+(html||'')+'</body></html>';dl((t||'Document')+'.doc',new Blob(['\ufeff'+h],{type:'application/msword'}))}
+$('#ima').onclick=importHome;
+$('#tth').onclick=()=>{lsSet('carbon.thumbs',lsGet('carbon.thumbs')!=='0'?'0':'1');$('#tth').textContent=lsGet('carbon.thumbs')==='0'?'Afficher aperçus':'Masquer aperçus';render()};
+if(lsGet('carbon.thumbs')==='0')$('#tth').textContent='Afficher aperçus';
+$('#vdt').onclick=async()=>{if(!confirm('Vider définitivement la corbeille ?'))return;for(const m of docsList().filter(x=>x.del)){await idbDel('doc.'+m.id);lsDel('carbon.vers.'+m.id)}docsSave(docsList().filter(x=>!x.del));render();toast('Corbeille vidée')};
+$('#thm').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');const n=cur==='dark'?'light':'dark';document.documentElement.dataset.theme=n;lsSet('carbon.theme',n)};
+if(lsGet('carbon.theme'))document.documentElement.dataset.theme=lsGet('carbon.theme');
+document.addEventListener('keydown',e=>{const tg=(e.target.tagName||'').toLowerCase();const typing=tg==='input'||tg==='textarea'||tg==='select'||e.target.isContentEditable;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#flt').focus()}
+ if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();location.href='editeur.html'}});
 /* assistant IA — création de documents */
 const AGU=()=>lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1',agm=$('#agm'),agk=lsGet('groqKey')||'';let abusy=false;
 function ams(t){const d=document.createElement('div');d.className='ms';d.textContent=t;$('#acl').appendChild(d);$('#acl').scrollTop=1e9;return d}
