@@ -83,9 +83,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #acs:hover{transform:scale(1.08)}
 #acs:active{transform:scale(.9)}
 #acs svg{width:14px;height:14px}
-#asug{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.sug{font-size:11px;color:var(--mut);border:1px solid var(--hov);border-radius:999px;padding:4px 12px;transition:color .15s,border-color .15s}
-.sug:hover{color:var(--ink);border-color:var(--sb)}
+#asug{display:flex;gap:10px;overflow-x:auto;margin-top:14px;padding:2px 2px 4px}
+.sug{flex:none;width:96px;cursor:pointer}
+.sug .bx{width:94px;height:126px;overflow:hidden;position:relative;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.14);transition:transform .12s,box-shadow .12s}
+.sug:hover .bx{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.22)}
+.sug .bx .pg{position:absolute;top:0;left:0;width:794px;min-height:1123px;padding:96px;background:#fff;color:#222;font:11pt/1.4 'Plus Jakarta Sans',Arial,sans-serif;word-wrap:break-word;transform:scale(.118);transform-origin:0 0}
+.sug .tc{font-size:10px;color:var(--mut);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -100,7 +103,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <div id="acl"></div>
   <div id="akr"><input id="agk" type="password" placeholder="Clé API Groq (gsk_…)" autocomplete="off"><button class="abtn" id="ago">Charger</button></div>
   <div id="acr"><textarea id="aci" rows="1" placeholder="Décrivez le document à créer… (ex. « Une lettre de motivation pour un stage en marketing »)"></textarea><button id="acs" aria-label="Créer le document"><svg viewBox="0 0 24 24"><path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg></button></div>
-  <div id="asug"><button class="sug" data-p="Crée un CV moderne avec coordonnées fictives : en-tête, profil, expériences professionnelles, formation, compétences, langues.">CV</button><button class="sug" data-p="Crée une lettre de motivation formelle pour un poste de [poste] chez [entreprise], avec date, objet et formules de politesse.">Lettre</button><button class="sug" data-p="Crée une fiche d&#39;exercices niveau collège avec énoncés numérotés et zones de réponse.">Exercices</button><button class="sug" data-p="Crée un compte rendu de réunion : participants, ordre du jour, discussions, décisions, actions à mener.">Compte rendu</button><button class="sug" data-p="Crée un rapport de stage structuré : page de garde, introduction, présentation de l&#39;entreprise, missions, bilan.">Rapport</button></div>
+  <div id="asug"></div>
 </div>
   <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="f">Favoris</button><button class="tb" data-v="t">Corbeille</button></span><select id="srt" aria-label="Trier"><option value="r">Plus récents</option><option value="n">Nom (A→Z)</option></select><span class="sub" id="sto"></span><button class="tb" id="exa">Tout exporter</button><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
   <div id="thumbs-wrap">
@@ -252,7 +255,37 @@ $('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;lsSet('groqKe
 $('#aci').addEventListener('input',()=>$('#acr').classList.toggle('rdy',!!$('#aci').value.trim()));
 $('#aci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiCreate()}};
 $('#acs').onclick=aiCreate;
-document.querySelectorAll('.sug').forEach(b=>b.onclick=()=>{$('#aci').value=b.dataset.p;$('#aci').dispatchEvent(new Event('input'));$('#aci').focus()});
+const SUGS=[
+['CV','Crée un CV moderne avec coordonnées fictives : en-tête, profil, expériences professionnelles, formation, compétences, langues.',
+'<div style="text-align:center"><h1 style="margin:0">PRÉNOM NOM</h1><p style="margin:2px 0"><b>Intitulé du poste recherché</b></p><p style="margin:2px 0;color:#555">Ville · 07 00 00 00 00 · email@exemple.com</p></div>'
++'<h2>Profil</h2><p>Deux ou trois lignes de présentation : votre parcours, vos points forts.</p>'
++'<h2>Expériences professionnelles</h2><p><b>Intitulé du poste — Nom de l’entreprise</b> <span style="color:#777">(2023 – aujourd’hui)</span></p><ul><li>Réalisation ou mission principale</li><li>Réalisation ou mission principale</li></ul>'
++'<h2>Formation</h2><p><b>Diplôme</b> — Établissement <span style="color:#777">(année)</span></p>'
++'<h2>Compétences</h2><ul><li>Compétence 1</li><li>Compétence 2</li><li>Compétence 3</li></ul>'],
+['Lettre','Crée une lettre de motivation formelle pour un poste de [poste] chez [entreprise], avec date, objet et formules de politesse.',
+'<p style="text-align:right">Ville, le [date]</p><p><b>Prénom Nom</b><br>Adresse<br>Code postal, Ville<br>Téléphone · Email</p>'
++'<p><b>Nom de l’entreprise</b><br>À l’attention de [responsable]</p><p><b>Objet : Candidature au poste de [poste]</b></p><p>Madame, Monsieur,</p>'
++'<p>Actuellement à la recherche d’un poste de [poste], je me permets de vous adresser ma candidature. Rigoureux et motivé, je souhaite mettre mes compétences au service de votre équipe.</p>'
++'<p>Je reste à votre disposition pour un entretien afin de vous exposer plus en détail mes motivations.</p>'
++'<p style="text-align:right">Veuillez agréer, Madame, Monsieur, l’expression de mes salutations distinguées.</p><p style="text-align:right"><b>Prénom Nom</b></p>'],
+['Exercices','Crée une fiche d’exercices niveau collège avec énoncés numérotés et zones de réponse.',
+'<h1 style="text-align:center">Fiche d’exercices</h1><p><b>Nom :</b> ____________________ <b>Date :</b> ____________</p>'
++'<h2>Exercice 1</h2><p>1) Énoncé de la question.</p><p style="border-bottom:1.5px dotted #8a8f98;min-height:16px"></p><p style="border-bottom:1.5px dotted #8a8f98;min-height:16px"></p>'
++'<h2>Exercice 2</h2><p>2) Énoncé de la question.</p><p style="border-bottom:1.5px dotted #8a8f98;min-height:16px"></p>'],
+['Compte rendu','Crée un compte rendu de réunion : participants, ordre du jour, discussions, décisions, actions à mener.',
+'<h1 style="text-align:center">Compte rendu de réunion</h1><p><b>Date :</b> [date] · <b>Lieu :</b> [lieu]</p>'
++'<h2>Participants</h2><p>Prénom Nom, Prénom Nom, Prénom Nom</p><h2>Ordre du jour</h2><ul><li>Point 1</li><li>Point 2</li><li>Point 3</li></ul>'
++'<h2>Décisions</h2><p>Compte rendu des discussions et décisions prises.</p><h2>Actions à mener</h2><ul><li>Action — Responsable — Échéance</li></ul>'],
+['Rapport','Crée un rapport de stage structuré : page de garde, introduction, présentation de l’entreprise, missions, bilan.',
+'<div style="text-align:center;margin-top:200px"><h1 style="margin:0">Rapport de stage</h1><p style="margin:4px 0;color:#555">[Intitulé du poste] — [Entreprise]</p><p style="color:#555">Prénom Nom · [Année scolaire]</p></div>'
++'<h2>Introduction</h2><p>Présentation du contexte et des objectifs du rapport.</p><h2>Présentation de l’entreprise</h2><p>Secteur d’activité, taille, organisation.</p>'
++'<h2>Missions réalisées</h2><ul><li>Mission principale</li><li>Mission secondaire</li></ul><h2>Bilan</h2><p>Compétences acquises et difficultés rencontrées.</p>']];
+const asu=$('#asug');
+SUGS.forEach(sg=>{const c=document.createElement('div');c.className='sug';
+ c.innerHTML='<div class="bx"><div class="pg"></div></div><div class="tc"></div>';
+ c.querySelector('.pg').innerHTML=sg[2];c.querySelector('.tc').textContent=sg[0];
+ c.onclick=()=>{$('#aci').value=sg[1];$('#aci').dispatchEvent(new Event('input'));aiCreate()};
+ asu.appendChild(c)});
 async function aiCreate(){const t=$('#aci').value.trim();if(!t||abusy)return;
  if(!agk){$('#akr').style.display='flex';$('#agk').focus();return ams('Entrez votre clé API Groq pour créer un document.')}
  if(!agm.value)return ams('Choisissez un modèle.');
