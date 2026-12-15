@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #empty svg{width:44px;height:44px;stroke-width:1.5;color:var(--sb)}
 #empty p{margin:0;font-size:13px}
 #empty button{background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;display:flex;gap:6px;align-items:center}
-#ai{padding:0;margin:36px 0 18px}
+#ai{padding:0;margin:64px 0 18px}
 #aih{display:flex;justify-content:flex-end;margin-bottom:6px}
 #agm{margin-left:auto;font:11px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:4px 6px;background:var(--bar);color:var(--ink);outline:0;max-width:220px}
 #acl{display:flex;flex-direction:column;gap:6px;padding:6px 2px;max-height:220px;overflow:auto}
@@ -76,13 +76,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .abtn{background:var(--btn);color:#fff;font-size:11px;font-weight:600;padding:7px 11px;border-radius:5px}
 #acr{display:flex;gap:6px;align-items:flex-end;border:1px solid var(--sb);padding:5px 5px 5px 10px;transition:border-color .2s}
 #acr:focus-within{border-color:var(--blue)}
-#aci{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font:12px/1.5 'Plus Jakarta Sans',Arial,sans-serif;padding:5px 0;max-height:110px}
+#aci{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font:12px/1.4 'Plus Jakarta Sans',Arial,sans-serif;padding:5px 0;max-height:56px}
 #aci::placeholder{color:var(--mut)}
 #acs{width:30px;height:30px;border-radius:4px;background:var(--btn);color:#fff;display:grid;place-items:center;flex:none;opacity:.45;transition:opacity .2s,transform .18s}
 #acr.rdy #acs{opacity:1}
 #acs:hover{transform:scale(1.08)}
 #acs:active{transform:scale(.9)}
 #acs svg{width:14px;height:14px}
+#asug{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sug{font-size:11px;color:var(--mut);border:1px solid var(--hov);border-radius:999px;padding:4px 12px;transition:color .15s,border-color .15s}
+.sug:hover{color:var(--ink);border-color:var(--sb)}
 </style>
 </head>
 <body>
@@ -96,7 +99,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <div id="aih"><select id="agm"><option value="">Modèle…</option></select></div>
   <div id="acl"></div>
   <div id="akr"><input id="agk" type="password" placeholder="Clé API Groq (gsk_…)" autocomplete="off"><button class="abtn" id="ago">Charger</button></div>
-  <div id="acr"><textarea id="aci" rows="2" placeholder="Décrivez le document à créer… (ex. « Une lettre de motivation pour un stage en marketing »)"></textarea><button id="acs" aria-label="Créer le document"><svg viewBox="0 0 24 24"><path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg></button></div>
+  <div id="acr"><textarea id="aci" rows="1" placeholder="Décrivez le document à créer… (ex. « Une lettre de motivation pour un stage en marketing »)"></textarea><button id="acs" aria-label="Créer le document"><svg viewBox="0 0 24 24"><path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg></button></div>
+  <div id="asug"><button class="sug" data-p="Crée un CV moderne avec coordonnées fictives : en-tête, profil, expériences professionnelles, formation, compétences, langues.">CV</button><button class="sug" data-p="Crée une lettre de motivation formelle pour un poste de [poste] chez [entreprise], avec date, objet et formules de politesse.">Lettre</button><button class="sug" data-p="Crée une fiche d&#39;exercices niveau collège avec énoncés numérotés et zones de réponse.">Exercices</button><button class="sug" data-p="Crée un compte rendu de réunion : participants, ordre du jour, discussions, décisions, actions à mener.">Compte rendu</button><button class="sug" data-p="Crée un rapport de stage structuré : page de garde, introduction, présentation de l&#39;entreprise, missions, bilan.">Rapport</button></div>
 </div>
   <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="f">Favoris</button><button class="tb" data-v="t">Corbeille</button></span><select id="srt" aria-label="Trier"><option value="r">Plus récents</option><option value="n">Nom (A→Z)</option></select><span class="sub" id="sto"></span><button class="tb" id="exa">Tout exporter</button><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
   <div id="thumbs-wrap">
@@ -248,6 +252,7 @@ $('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;lsSet('groqKe
 $('#aci').addEventListener('input',()=>$('#acr').classList.toggle('rdy',!!$('#aci').value.trim()));
 $('#aci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiCreate()}};
 $('#acs').onclick=aiCreate;
+document.querySelectorAll('.sug').forEach(b=>b.onclick=()=>{$('#aci').value=b.dataset.p;$('#aci').dispatchEvent(new Event('input'));$('#aci').focus()});
 async function aiCreate(){const t=$('#aci').value.trim();if(!t||abusy)return;
  if(!agk){$('#akr').style.display='flex';$('#agk').focus();return ams('Entrez votre clé API Groq pour créer un document.')}
  if(!agm.value)return ams('Choisissez un modèle.');
