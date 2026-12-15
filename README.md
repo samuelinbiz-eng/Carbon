@@ -10,6 +10,7 @@
 - Barre d'outils centrée au-dessus de la feuille (gras, couleurs, polices, tableaux…)
 - Zoom et sauvegarde automatique
 - Thème clair / sombre (suit les préférences du système)
+- 400 polices Google Fonts (chargées à la demande) + polices système
 - Chat IA Groq intégré sur le côté, capable de mettre en forme et de modifier le document via des outils
 
 ## Utilisation
