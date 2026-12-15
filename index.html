@@ -71,7 +71,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <button id="imp"><svg viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>Importer</button>
 </div>
 <div id="main">
-  <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="t">Corbeille</button></span><select id="srt" aria-label="Trier"><option value="r">Plus récents</option><option value="n">Nom (A→Z)</option></select><span class="sub" id="sto"></span><button class="tb" id="exa">Tout exporter</button><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
+  <div id="hd"><h1>Mes documents</h1><span class="sub" id="cnt"></span><span id="tbs"><button class="tb on" data-v="d">Documents</button><button class="tb" data-v="f">Favoris</button><button class="tb" data-v="t">Corbeille</button></span><select id="srt" aria-label="Trier"><option value="r">Plus récents</option><option value="n">Nom (A→Z)</option></select><span class="sub" id="sto"></span><button class="tb" id="exa">Tout exporter</button><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
   <div id="thumbs-wrap">
     <div class="lbl">Aperçus</div>
     <div id="thumbs"></div>
@@ -149,7 +149,7 @@ async function render(){
  if(purged){l=l.filter(m=>!m.del||now-m.del<=30*864e5);docsSave(l)}
  if(srt==='n')l.sort((a,b)=>(a.t||'').localeCompare(b.t||'','fr'));else l.sort((a,b)=>(b.ts||0)-(a.ts||0));
  const tot=l.length;
- l=l.filter(m=>view==='t'?m.del:!m.del);
+ l=l.filter(m=>view==='t'?m.del:(view==='f'?(!m.del&&m.fav):!m.del));
  const bodies=await Promise.all(l.map(m=>idbGet('doc.'+m.id).then(v=>v||'')));
  const texts=l.map((m,i)=>bodyText(bodies[i]));
  if(q){const k=l.map((m,i)=>((m.t||'')+' '+texts[i]).toLowerCase());l=l.filter((m,i)=>k[i].includes(q))}
@@ -158,7 +158,7 @@ async function render(){
  $('#thumbs-wrap').style.display=l.length?'block':'none';
  $('#list-lbl').style.display=l.length?'block':'none';
  $('#empty').style.display=l.length?'none':'flex';
- $('#emp').innerHTML=q?'Aucun document ne correspond au filtre.':(view==='t'?'La corbeille est vide.':'Aucun document pour le moment.<br>Créez-en un pour commencer à écrire.');
+ $('#emp').innerHTML=q?'Aucun document ne correspond au filtre.':(view==='t'?'La corbeille est vide.':(view==='f'?'Aucun favori.<br>Cliquez sur l’étoile d’un document pour l’ajouter.':'Aucun document pour le moment.<br>Créez-en un pour commencer à écrire.'));
  $('#cnt').textContent=l.length?(l.length>1?l.length+' documents':'1 document'):(tot>1?'0 / '+tot:'');
  const openDoc=id=>location.href='editeur.html?d='+encodeURIComponent(id);
  l.forEach((m,i)=>{
@@ -180,7 +180,9 @@ async function render(){
   ab('<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>','Renommer',()=>{
    const t=prompt('Nouveau titre :',m.t||'');if(t===null)return;
    m.t=t.trim()||m.t;docsSave(docsList().map(x=>x.id===m.id?m:x));render()});
-  if(view==='d'){
+  ab('<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2-5.6 3.2 1.3-6.2L3 9.5l6.3-.7z"/>',m.fav?'Retirer des favoris':'Ajouter aux favoris',()=>{
+   if(m.fav)delete m.fav;else m.fav=Date.now();docsSave(docsList().map(x=>x.id===m.id?m:x));render()});
+  if(view!=='t'){
    ab('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>','Mettre à la corbeille',()=>{
     if(!confirm('Mettre « '+((m.t)||'Sans titre')+' » à la corbeille ?'))return;
     m.del=Date.now();docsSave(docsList().map(x=>x.id===m.id?m:x));render()});

@@ -123,7 +123,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
     <div id="scroll"><div id="wrap"><div id="page" contenteditable="true" spellcheck="true"><p><br></p></div></div></div>
   </div>
   <aside id="chat">
-    <div id="ch"><select id="gm"><option value="">Modèles…</option></select><button class="t" id="kb">Clé</button></div>
+    <div id="ch"><select id="gm"><option value="">Modèles…</option></select><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
     <div id="ck"><input id="gk" type="password" placeholder="Clé API Groq (gsk_…)" autocomplete="off"><button class="t" id="go">Charger</button></div>
     <div id="cl"></div>
     <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><textarea id="ci" rows="2" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
@@ -563,6 +563,8 @@ function state(){['bold','italic','underline','justifyFull','justifyLeft','justi
  const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode)){const el=s.anchorNode.nodeType===3?s.anchorNode.parentElement:s.anchorNode;const c=getComputedStyle(el);$('#fv').textContent=c.fontFamily.split(',')[0].replace(/["']/g,'');size=Math.round(parseFloat(c.fontSize)*.75);$('#sv').textContent=size+'pt'}}
 document.addEventListener('selectionchange',()=>{try{state()}catch(e){}});
 /* sauvegarde */
+function getVers(){try{return JSON.parse(lsGet('carbon.vers.'+DOCID)||'[]')||[]}catch(e){return[]}}
+function saveVer(){if(!DOCID)return 0;const h=cleanHTML(),v=getVers();v.unshift({ts:Date.now(),h:h.slice(0,150000)});try{lsSet('carbon.vers.'+DOCID,JSON.stringify(v.slice(0,20)))}catch(e){}return v.length}
 let st,lastVer=0;function save(){if(!DOCID)return;const h=cleanHTML();idbSet('doc.'+DOCID,h);
  try{const l=docsList(),m=l.find(x=>x.id===DOCID);if(m){m.t=$('#ttl').value||'Untitled Document';m.ts=Date.now();l.sort((a,b)=>(b.ts||0)-(a.ts||0));docsSave(l)}
   const now=Date.now();if(now-lastVer>300000){lastVer=now;let v=[];try{v=JSON.parse(lsGet('carbon.vers.'+DOCID)||'[]')||[]}catch(e){}v.unshift({ts:now,h:h.slice(0,150000)});lsSet('carbon.vers.'+DOCID,JSON.stringify(v.slice(0,20)))}}catch(e){}
@@ -585,7 +587,7 @@ async function openDoc(){
   ed.innerHTML=o.h||'<p><br></p>';$('#ttl').value=o.t||'Untitled Document';document.title=$('#ttl').value;history.replaceState(null,'',location.pathname+'?d='+DOCID);return}}catch(e){}
  DOCID=newId();l.unshift({id:DOCID,t:'Untitled Document',ts:Date.now()});docsSave(l);history.replaceState(null,'',location.pathname+'?d='+DOCID);
 }
-openDoc().then(()=>{fit();paginate();cur=snap();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
+openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
 /* chat Groq */
 const GU='https://api.groq.com/openai/v1',gm=$('#gm');let gkey='',hist=[],busy=false;
 try{gkey=localStorage.getItem('groqKey')||''}catch(e){}
@@ -599,6 +601,14 @@ async function loadModels(){const k=$('#gk').value.trim();if(!k)return cmsg('s',
  }catch(e){cmsg('s','Chargement impossible ('+e.message+'). Vérifiez la clé et l’accès réseau.')}}
 gm.onchange=()=>{try{localStorage.setItem('groqModel',gm.value)}catch(e){}};
 $('#go').onclick=loadModels;$('#kb').onclick=()=>{const c=$('#ck');c.style.display=c.style.display==='none'?'flex':'none'};
+const chatKey=()=>'carbon.chat.'+(DOCID||'x');
+function saveChat(){try{lsSet(chatKey(),JSON.stringify(hist.filter(m=>m.role==='user'||(m.role==='assistant'&&m.content)).slice(-60)))}catch(e){}}
+function loadChatHist(){try{hist=JSON.parse(lsGet(chatKey())||'[]')||[]}catch(e){hist=[]}
+ if(hist.length){cmsg('s','— Discussion restaurée —');
+  hist.forEach(m=>{if(m.role==='user')cmsg('u',m.content);else if(m.role==='assistant'&&m.content){const d=cmsg('a','');d.innerHTML=(window.marked&&marked.parse)?marked.parse(m.content):esc(m.content)}});}
+ else cmsg('s','Nouvelle discussion pour ce document.')}
+function clearChat(){hist=[];try{lsDel(chatKey())}catch(e){}$('#cl').innerHTML='';cmsg('s','Discussion effacée.')}
+$('#cx').onclick=clearChat;
 /* outils d’édition pour l’IA */
 let aiSel=null;
 const FA={bold:['bold'],italic:['italic'],underline:['underline'],strikethrough:['strikeThrough'],superscript:['superscript'],subscript:['subscript'],align_left:['justifyLeft'],align_center:['justifyCenter'],align_right:['justifyRight'],justify:['justifyFull'],bullet_list:['insertUnorderedList'],numbered_list:['insertOrderedList'],indent:['indent'],outdent:['outdent'],clear_format:['removeFormat'],heading1:['formatBlock','h1'],heading2:['formatBlock','h2'],heading3:['formatBlock','h3'],paragraph:['formatBlock','p'],quote:['formatBlock','blockquote']};
@@ -613,7 +623,19 @@ const TOOLS=[
  TF('replace_text','Remplace toutes les occurrences d’un texte.',{find:{type:'string'},replace:{type:'string'}},['find','replace']),
  TF('insert_element','Insère un élément à la sélection ou à la fin.',{kind:{type:'string',enum:['page_break','line','table','date']},rows:{type:'integer'},cols:{type:'integer'}},['kind']),
  TF('table_op','Modifie le tableau où se trouve la sélection (sélectionner d’abord un texte du tableau).',{op:{type:'string',enum:['add_row','add_col','delete_table']}},['op']),
- TF('set_title','Renomme le document.',{title:{type:'string'}},['title'])];
+ TF('set_title','Renomme le document.',{title:{type:'string'}},['title']),
+ TF('save_document','Enregistre le document maintenant.',{}),
+ TF('document_stats','Statistiques du document : mots, caractères, blocs, tableaux, images, pages.',{}),
+ TF('export_document','Exporte ou imprime le document (téléchargement lancé).',{format:{type:'string',enum:['word','markdown','png','json','print']}},['format']),
+ TF('share_link','Génère un lien de partage du document et le copie.',{}),
+ TF('list_documents','Liste les documents enregistrés (id · titre).',{}),
+ TF('open_document','Ouvre un autre document par son id (navigue hors du document courant).',{id:{type:'string'}},['id']),
+ TF('new_document','Crée un nouveau document vierge (navigation).',{}),
+ TF('duplicate_document','Duplique le document courant et ouvre la copie.',{}),
+ TF('trash_document','Met le document courant à la corbeille.',{}),
+ TF('save_version','Crée un instantané (version) du document.',{}),
+ TF('list_versions','Liste les versions enregistrées (index · date).',{}),
+ TF('restore_version','Restaure une version par son index (0 = plus récente).',{index:{type:'integer'}},['index'])];
 const OKT=/^(p|h1|h2|h3|h4|b|strong|i|em|u|s|strike|sub|sup|span|br|hr|ul|ol|li|table|tbody|thead|tr|td|th|blockquote|div|mark)$/,SPR=/^(color|background-color|font-size|font-family|font-weight|font-style|text-decoration|text-align|line-height|margin-left|text-indent)$/;
 function cleanHtml(h){
  const d=new DOMParser().parseFromString(h,'text/html');
@@ -666,15 +688,29 @@ function runTool(n,a){
    aiSel=selOff();return'ok'}
   if(n==='table_op'){aiFocus();if(!cell())return'Erreur : sélectionnez d’abord un texte dans le tableau';const f={add_row:addRow,add_col:addCol,delete_table:delTbl}[a.op];if(!f)return'Erreur : opération inconnue';f();aiSel=null;return'ok'}
   if(n==='set_title'){$('#ttl').value=String(a.title||'').slice(0,120);document.title=$('#ttl').value||'Untitled Document';sync();return'ok'}
+  if(n==='save_document'){save();return'ok — document enregistré'}
+  if(n==='document_stats'){const t=ed.innerText.trim(),w=(t.match(/\S+/g)||[]).length;return JSON.stringify({mots:w,caracteres:t.length,blocs:[...ed.children].filter(b=>!b.classList.contains('hf')).length,tableaux:ed.querySelectorAll('table').length,images:ed.querySelectorAll('img').length,pages:($('#st').textContent.split('·')[0]||'').trim()||'?'})}
+  if(n==='export_document'){const f=a.format;
+   if(f==='word')exportDocWord();else if(f==='markdown')exportMd();else if(f==='png')exportPng();else if(f==='json')exportJson();else if(f==='print'){window.print();return'ok — boîte d’impression ouverte (PDF via Imprimer)'}else return'Erreur : format inconnu';
+   return'ok — téléchargement lancé'}
+  if(n==='share_link'){exportShare();return'ok — lien de partage copié dans le presse-papiers'}
+  if(n==='list_documents'){const l=docsList().filter(x=>!x.del).slice(0,30);return l.length?l.map(x=>x.id+' · '+x.t).join('\n'):'Aucun document enregistré'}
+  if(n==='open_document'){const m=docsList().find(x=>x.id===a.id&&!x.del);if(!m)return'Erreur : id introuvable (utilisez list_documents)';if(a.id===DOCID)return'Déjà ouvert';setTimeout(()=>location.href='editeur.html?d='+encodeURIComponent(a.id),600);return'ok — ouverture de « '+m.t+' »'}
+  if(n==='new_document'){setTimeout(()=>location.href='editeur.html',600);return'ok — nouveau document'}
+  if(n==='duplicate_document'){dupDoc();return'ok — copie ouverte'}
+  if(n==='trash_document'){setTimeout(()=>trashDoc(),100);return'ok — mis à la corbeille'}
+  if(n==='save_version'){const k=saveVer();return k?'ok — version n°'+k+' créée':'Erreur : pas de document'}
+  if(n==='list_versions'){const v=getVers();return v.length?v.map((x,i)=>i+' · '+new Date(x.ts).toLocaleString('fr-FR')).join('\n'):'Aucune version'}
+  if(n==='restore_version'){const v=getVers(),x=v[a.index|0];if(!x)return'Erreur : version introuvable (utilisez list_versions)';commit();ed.innerHTML=x.h;aiSel=null;sync();return'ok — version du '+new Date(x.ts).toLocaleString('fr-FR')+' restaurée'}
   return'Erreur : outil inconnu'
  }catch(e){return'Erreur : '+e.message}}
 function insertTxt(t){placeCaret('end');ex('insertHTML',paras(t))}
 async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!gm.value)return cmsg('s','Chargez d’abord les modèles avec votre clé.');
  try{await loadLib('https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js')}catch(e){}
- $('#ci').value='';cmsg('u',t);hist.push({role:'user',content:t});busy=true;aiSel=null;
+ $('#ci').value='';cmsg('u',t);hist.push({role:'user',content:t});saveChat();busy=true;aiSel=null;
  try{
   for(let round=0;round<8;round++){
-   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…). Agis directement avec les outils, puis confirme en une phrase en français.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'');
+   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'');
    const out=cmsg('a','…');let acc='';const calls=[];
    const r=await fetch(GU+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},body:JSON.stringify({model:gm.value,stream:true,tools:TOOLS,tool_choice:'auto',messages:[{role:'system',content:sys},...hist]})});
    if(!r.ok){out.remove();const tx=await r.text();throw new Error(r.status+' '+(/tool/i.test(tx)?'Ce modèle gère mal les outils d’édition : essayez un autre modèle (ex. llama-3.3-70b-versatile). ':'')+tx.slice(0,140))}
@@ -686,14 +722,14 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!gm.va
       if(dl.tool_calls)dl.tool_calls.forEach(tc=>{const i=tc.index||0,c=calls[i]||(calls[i]={id:'',name:'',args:''});if(tc.id)c.id=tc.id;if(tc.function){if(tc.function.name)c.name=tc.function.name;if(tc.function.arguments)c.args+=tc.function.arguments}})
      }catch(e){}}}
    const cl=calls.filter(Boolean);
-   if(!cl.length){hist.push({role:'assistant',content:acc});if(acc){const b=document.createElement('button');b.className='ib';b.textContent='Insérer dans le document';b.onclick=()=>insertTxt(acc);out.appendChild(b)}else out.remove();break}
+   if(!cl.length){hist.push({role:'assistant',content:acc});saveChat();if(acc){const b=document.createElement('button');b.className='ib';b.textContent='Insérer dans le document';b.onclick=()=>insertTxt(acc);out.appendChild(b)}else out.remove();break}
    if(!acc)out.remove();
    cl.forEach((c,i)=>{if(!c.id)c.id='call_'+round+'_'+i});
    hist.push({role:'assistant',content:acc||null,tool_calls:cl.map(c=>({id:c.id,type:'function',function:{name:c.name,arguments:c.args||'{}'}}))});
    for(const c of cl){let a={};try{a=JSON.parse(c.args||'{}')}catch(e){}
     const res=String(runTool(c.name,a)),bad=res.startsWith('Erreur');
     cmsg('s',(bad?'✗ ':'✓ ')+c.name+(a.action?' · '+a.action:a.mode?' · '+a.mode:a.kind?' · '+a.kind:'')+(bad||/remplacement/.test(res)?' — '+res.slice(0,80):''));
-    hist.push({role:'tool',tool_call_id:c.id,content:res})}
+    hist.push({role:'tool',tool_call_id:c.id,content:res});saveChat()}
   }
  }catch(e){cmsg('s','Erreur : '+e.message)}
  busy=false}
