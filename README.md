@@ -1,0 +1,21 @@
+# Carbon
+
+Éditeur de documents en ligne façon Word ou Google Docs, en un seul fichier (`index.html`).
+
+## Fonctionnalités
+
+- Feuille A4 paginée ligne par ligne
+- Titre du document dans la barre du haut
+- Menus : FILE, EDIT, VIEW, INSERT, FORMAT, TOOLS, TABLE
+- Barre d'outils centrée au-dessus de la feuille (gras, couleurs, polices, tableaux…)
+- Zoom et sauvegarde automatique
+- Thème clair / sombre (suit les préférences du système)
+- Chat IA Groq intégré sur le côté, capable de mettre en forme et de modifier le document via des outils
+
+## Utilisation
+
+Ouvrez `index.html` dans un navigateur. Pour le chat IA, collez votre clé API Groq (`gsk_…`) dans le panneau de chat : elle n'est jamais stockée sur un serveur, elle reste dans votre navigateur.
+
+## Déploiement
+
+Application 100 % front-end, sans build. Elle peut être servie par n'importe quel hébergeur statique (GitHub Pages, Netlify, etc.).
