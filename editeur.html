@@ -446,7 +446,25 @@ async function importFile(kind){
  const f=await pickFile(kind==='docx'?'.docx':kind==='md'?'.md,.markdown,.txt':'.html,.htm');if(!f)return;
  toast('Import en cours…');
  try{let html='';
-  if(kind==='docx'){await loadLib('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');html=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()})).value||''}
+  if(kind==='docx'){await loadLib('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+   const buf=await f.arrayBuffer();
+   html=(await mammoth.convertToHtml({arrayBuffer:buf},{styleMap:["p[style-name='Title'] => h1:fresh","p[style-name='Subtitle'] => h2:fresh"]})).value||'';
+   try{await loadLib('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+    const zip=await JSZip.loadAsync(buf),fx=zip.file('word/document.xml');
+    if(fx){const xml=await fx.async('string'),NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+     const wx=new DOMParser().parseFromString(xml,'application/xml');
+     const conv=new DOMParser().parseFromString('<div id="cw">'+html+'</div>','text/html');
+     const ps=[...conv.querySelectorAll('p,h1,h2,h3,h4,li,blockquote')];
+     const AL={center:'center',right:'right',both:'justify',left:'left'};
+     [...wx.getElementsByTagNameNS(NS,'p')].forEach(wp=>{
+      const ts=wp.getElementsByTagNameNS(NS,'t'),txt=[...ts].map(t=>t.textContent).join('').trim();
+      const jc=wp.getElementsByTagNameNS(NS,'jc')[0];if(!jc||!txt)return;
+      const v=jc.getAttributeNS(NS,'val')||jc.getAttribute('w:val')||jc.getAttribute('val');
+      const al=AL[v];if(!al)return;
+      const el=ps.find(q=>q.textContent.trim()===txt&&!q.dataset.al);
+      if(el){el.style.textAlign=al;el.dataset.al='1'}});
+     if(conv.getElementById('cw'))html=conv.getElementById('cw').innerHTML}}
+   catch(e){}}
   else if(kind==='md'){await loadLib('https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js');html=marked.parse(await f.text())||''}
   else if(kind==='txt'){html=(await f.text()).split(/\n{2,}/).map(x=>'<p>'+esc(x.replace(/\n/g,' '))+'</p>').join('')}
   else html=cleanHtml(await f.text());
@@ -646,8 +664,8 @@ const TOOLS=[
  TF('read_document','Lit le document : blocs numérotés [i] texte.',{}),
  TF('select','Sélectionne du texte du document avant de le mettre en forme.',{mode:{type:'string',enum:['all','find','paragraph','start','end']},text:{type:'string',description:'Texte exact à trouver (mode find)'},occurrence:{type:'integer',description:'n-ième occurrence, défaut 1'},index:{type:'integer',description:'Numéro du bloc (mode paragraph), -1 = dernier'}},['mode']),
  TF('format','Applique une mise en forme à la sélection courante. value : couleur (nom ou #hex) pour color et highlight, nom de police pour font, nombre de points pour size, nombre pour line_spacing (ex. 1.5).',{action:{type:'string',enum:[...Object.keys(FA),'color','highlight','font','size','line_spacing','undo','redo']},value:{type:'string'}},['action']),
- TF('insert_text','Insère du texte brut (une ligne = un paragraphe). Par défaut à la fin du document.',{text:{type:'string'},position:POS},['text']),
- TF('insert_html','Insère du contenu riche en HTML : p, h1-h3, b, i, u, s, sub, sup, span avec style (color, background-color, font-size, font-family), ul/ol/li, table/tr/td, blockquote, hr. Par défaut à la fin.',{html:{type:'string'},position:POS},['html']),
+ TF('insert_text','Insère du texte brut (une ligne = un paragraphe). align : left, center, right ou justify pour l’alignement. Par défaut à la fin du document.',{text:{type:'string'},position:POS,align:{type:'string',enum:['left','center','right','justify']}},['text']),
+ TF('insert_html','Insère du contenu riche en HTML : p, h1-h3, b, i, u, s, sub, sup, span avec style (color, background-color, font-size, font-family, text-align), ul/ol/li, table/tr/td, blockquote, hr. align : left, center, right ou justify. Par défaut à la fin.',{html:{type:'string'},position:POS,align:{type:'string',enum:['left','center','right','justify']}},['html']),
  TF('replace_text','Remplace toutes les occurrences d’un texte.',{find:{type:'string'},replace:{type:'string'}},['find','replace']),
  TF('insert_element','Insère un élément à la sélection ou à la fin.',{kind:{type:'string',enum:['page_break','line','table','date']},rows:{type:'integer'},cols:{type:'integer'}},['kind']),
  TF('table_op','Modifie le tableau où se trouve la sélection (sélectionner d’abord un texte du tableau).',{op:{type:'string',enum:['add_row','add_col','delete_table']}},['op']),
@@ -676,6 +694,8 @@ function cleanHtml(h){
  return[...d.body.childNodes].map(w).join('')}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const paras=t=>String(t).split(/\n+/).map(l=>'<p>'+esc(l)+'</p>').join('');
+const ALM={left:'left',center:'center',right:'right',justify:'justify'};
+function applyAl(h,al){if(!al||!ALM[al])return h;try{const d=new DOMParser().parseFromString('<div id="alw">'+h+'</div>','text/html');[...d.querySelectorAll('#alw > *')].forEach(el=>{if(/^(P|H1|H2|H3|H4|TABLE|UL|OL|BLOCKQUOTE|DIV)$/.test(el.tagName))el.style.textAlign=ALM[al]});const w=d.getElementById('alw');return w?w.innerHTML:h}catch(e){return h}}
 function docText(){return[...ed.children].filter(b=>!b.classList.contains('hf')).map((b,i)=>'['+i+'] '+(b.classList.contains('brk')?'(saut de page)':(b.tagName==='TABLE'?'(tableau) ':'')+b.innerText.replace(/\s+/g,' ').trim())).join('\n').slice(0,10000)}
 function findText(t,occ){const tw=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let s='',n;while(n=tw.nextNode())s+=n.data;if(!t)return null;let i=-1,from=0;for(let k=0;k<occ;k++){i=s.indexOf(t,from);if(i<0){i=s.toLowerCase().indexOf(t.toLowerCase(),from);if(i<0)return null}from=i+1}return[i,i+t.length]}
 function aiFocus(){ed.focus();if(aiSel)setSel(aiSel)}
@@ -707,8 +727,8 @@ function runTool(n,a){
    else if(x==='redo'){redo();aiSel=null;return'ok'}
    else return'Erreur : action inconnue';
    aiSel=selOff();return'ok'}
-  if(n==='insert_text'){placeCaret(a.position||'end');ex('insertHTML',paras(a.text||''));aiSel=selOff();return'ok'}
-  if(n==='insert_html'){placeCaret(a.position||'end');ex('insertHTML',cleanHtml(a.html||''));aiSel=selOff();renderMath();return'ok'}
+  if(n==='insert_text'){placeCaret(a.position||'end');ex('insertHTML',applyAl(paras(a.text||''),a.align));aiSel=selOff();renderMath();return'ok'}
+  if(n==='insert_html'){placeCaret(a.position||'end');ex('insertHTML',applyAl(cleanHtml(a.html||''),a.align));aiSel=selOff();renderMath();return'ok'}
   if(n==='replace_text'){commit();const f=a.find||'';if(!f)return'Erreur : texte vide';const tw=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT,{acceptNode:x=>(x.parentElement&&x.parentElement.closest('.hf'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),ns=[];let c=0;while(tw.nextNode())ns.push(tw.currentNode);
    ns.forEach(x=>{if(x.data.includes(f)){c+=x.data.split(f).length-1;x.data=x.data.split(f).join(a.replace||'')}});sync();aiSel=null;return c?c+' remplacement(s)':'Erreur : texte introuvable'}
   if(n==='insert_element'){placeCaret('cursor');const k=a.kind;
@@ -738,7 +758,7 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!CLOUD
  $('#ci').value='';cmsg('u',t);hist.push({role:'user',content:t});saveChat();busy=true;aiSel=null;
  try{
   for(let round=0;round<8;round++){
-   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…). Pour une formule mathématique, utilise insert_html avec <span class=\"kmath\" data-tex=\"FORMULE_LATEX\"></span> (LaTeX pur, sans $). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
+   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…) avec align (left, center, right, justify) pour l’alignement ; ou select puis format (align_left, align_center, align_right, justify) sur un passage existant. Pour une formule mathématique, utilise insert_html avec <span class=\"kmath\" data-tex=\"FORMULE_LATEX\"></span> (LaTeX pur, sans $). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
    const out=cmsg('a','…');let acc='';const calls=[];
    const r=await fetch(GU()+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},body:JSON.stringify({model:gm.value,stream:true,tools:TOOLS,tool_choice:'auto',messages:[{role:'system',content:sys},...hist]})});
    if(!r.ok){out.remove();const tx=await r.text();throw new Error(r.status+' '+(r.status===404?'Modèle invalide — vérifiez le nom exact (ex. meta/muse-ember-1.1). ':(/tool/i.test(tx)?'Ce modèle gère mal les outils d’édition : essayez un autre modèle. ':'')+tx.slice(0,140)))}
