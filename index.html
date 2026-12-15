@@ -17,9 +17,9 @@ body{background:var(--bg);color:var(--ink);font:13px 'Plus Jakarta Sans',Arial,s
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 #top{height:46px;background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 14px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-#logo{height:24px;flex:none;background:#fff;border-radius:5px;padding:2px 4px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+#logo{height:32px;flex:none;background:#fff;border-radius:6px;padding:3px 5px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 #top b{font-size:13px;font-weight:700}
-#new{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--blue);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:6px}
+#new{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:6px}
 #new:hover{filter:brightness(1.08)}
 #new svg{width:14px;height:14px}
 #main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:22px 16px 40px}
@@ -39,21 +39,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #empty{display:none;flex-direction:column;align-items:center;gap:12px;padding:70px 20px;color:var(--mut);text-align:center}
 #empty svg{width:44px;height:44px;stroke-width:1.5;color:var(--sb)}
 #empty p{margin:0;font-size:13px}
-#empty button{background:var(--blue);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;display:flex;gap:6px;align-items:center}
+#empty button{background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;display:flex;gap:6px;align-items:center}
+#flt{margin-left:auto;font:12px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:7px 10px;background:var(--bar);color:var(--ink);width:200px;outline:0}
+#flt:focus{box-shadow:inset 0 -2px 0 var(--ink)}
+#flt::placeholder{color:var(--mut)}
 </style>
 </head>
 <body>
 <div id="top">
-  <img id="logo" src="logo.png" alt="Carbon"><b>Carbon</b>
-  <button id="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouveau document</button>
+  <img id="logo" src="logo.png" alt="Carbon">
+  <button id="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouveau</button>
 </div>
 <div id="main">
-  <div id="hd"><h1>Mes documents</h1><span id="cnt"></span></div>
+  <div id="hd"><h1>Mes documents</h1><span id="cnt"></span><input id="flt" type="search" placeholder="Filtrer les documents…" aria-label="Filtrer les documents"></div>
   <div id="grid"></div>
   <div id="empty">
     <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 11v6M9 14h6"/></svg>
-    <p>Aucun document pour le moment.<br>Créez-en un pour commencer à écrire.</p>
-    <button id="new2"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouveau document</button>
+    <p id="emp"></p>
+    <button id="new2"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouveau</button>
   </div>
 </div>
 <script>
@@ -63,10 +66,14 @@ function docsSave(l){try{localStorage.setItem('carbon.docs',JSON.stringify(l))}c
 function excerpt(id){try{const h=localStorage.getItem('carbon.doc.'+id)||'';const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim().replace(/\s+/g,' ').slice(0,140)}catch(e){return''}}
 function del(id,ev){ev.stopPropagation();const l=docsList(),m=l.find(x=>x.id===id);if(!confirm('Supprimer « '+((m&&m.t)||'Sans titre')+' » ?'))return;try{localStorage.removeItem('carbon.doc.'+id)}catch(e){}docsSave(l.filter(x=>x.id!==id));render()}
 function render(){
- const l=docsList().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const q=$('#flt').value.trim().toLowerCase();
+ let l=docsList().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const tot=l.length;
+ if(q)l=l.filter(m=>((m.t||'').toLowerCase().includes(q)||excerpt(m.id).toLowerCase().includes(q)));
  $('#grid').innerHTML='';
  $('#empty').style.display=l.length?'none':'flex';
- $('#cnt').textContent=l.length?(l.length>1?l.length+' documents':'1 document'):'';
+ $('#emp').innerHTML=q?'Aucun document ne correspond au filtre.':'Aucun document pour le moment.<br>Créez-en un pour commencer à écrire.';
+ $('#cnt').textContent=l.length?(l.length>1?l.length+' documents':'1 document'):(tot>1?'0 / '+tot+' documents':'');
  l.forEach(m=>{
   const c=document.createElement('div');c.className='card';
   c.innerHTML='<div class="t"></div><div class="x"></div><div class="d"></div><button class="del" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>';
@@ -80,6 +87,7 @@ function render(){
 }
 $('#new').onclick=()=>location.href='editeur.html';
 $('#new2').onclick=()=>location.href='editeur.html';
+$('#flt').oninput=render;
 render();
 </script>
 </body>
