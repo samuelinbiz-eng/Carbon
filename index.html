@@ -62,9 +62,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #empty svg{width:44px;height:44px;stroke-width:1.5;color:var(--sb)}
 #empty p{margin:0;font-size:13px}
 #empty button{background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;display:flex;gap:6px;align-items:center}
-#ai{background:var(--bar);border:1px solid var(--hov);border-radius:10px;padding:14px;margin-bottom:20px}
-#aih{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
-#aih .ai-ic{width:16px;height:16px;color:var(--blue)}
+#ai{padding:0;margin:36px 0 18px}
+#aih{display:flex;justify-content:flex-end;margin-bottom:6px}
 #agm{margin-left:auto;font:11px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:4px 6px;background:var(--bar);color:var(--ink);outline:0;max-width:220px}
 #acl{display:flex;flex-direction:column;gap:6px;padding:6px 2px;max-height:220px;overflow:auto}
 #acl:empty{display:none}
@@ -94,7 +93,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 </div>
 <div id="main">
 <div id="ai">
-  <div id="aih"><svg class="ai-ic" viewBox="0 0 24 24"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z"/></svg>Assistant IA<span class="sub" style="font-weight:400;font-size:11px;color:var(--mut)">— créez un document à partir d’une description</span><select id="agm"><option value="">Modèle…</option></select></div>
+  <div id="aih"><select id="agm"><option value="">Modèle…</option></select></div>
   <div id="acl"></div>
   <div id="akr"><input id="agk" type="password" placeholder="Clé API Groq (gsk_…)" autocomplete="off"><button class="abtn" id="ago">Charger</button></div>
   <div id="acr"><textarea id="aci" rows="2" placeholder="Décrivez le document à créer… (ex. « Une lettre de motivation pour un stage en marketing »)"></textarea><button id="acs" aria-label="Créer le document"><svg viewBox="0 0 24 24"><path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg></button></div>
@@ -252,19 +251,12 @@ $('#acs').onclick=aiCreate;
 async function aiCreate(){const t=$('#aci').value.trim();if(!t||abusy)return;
  if(!agk){$('#akr').style.display='flex';$('#agk').focus();return ams('Entrez votre clé API Groq pour créer un document.')}
  if(!agm.value)return ams('Choisissez un modèle.');
- abusy=true;amu(t);$('#aci').value='';$('#acr').classList.remove('rdy');
- const st=ams('Génération du document…');
- try{const sys="Tu crées des documents. Réponds UNIQUEMENT avec le contenu HTML du document : h1 pour le titre principal, h2/h3 pour les sections, p, ul/ol/li, table/tr/td, b, i, u, blockquote. Pas de <html>, <head> ni <body>, pas de markdown, pas d'explication. Contenu riche, structuré et complet, en français.";
-  const r=await fetch(AGU+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+agk},body:JSON.stringify({model:agm.value,messages:[{role:'system',content:sys},{role:'user',content:t}],temperature:.7})});
-  if(!r.ok)throw new Error('Erreur '+r.status);
-  const j=await r.json();let h=(j.choices[0].message.content||'').trim();
-  h=h.replace(/^```(?:html)?\s*/i,'').replace(/```\s*$/,'').trim();
-  if(!/<[a-z][^>]*>/i.test(h))h='<p>'+h.replace(/\n+/g,'</p><p>')+'</p>';
-  const tm=h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-  const ti=((tm?tm[1].replace(/<[^>]+>/g,''):t).trim()||'Document IA').slice(0,80);
-  const id=await addDoc(ti,cleanHtml(h));
-  st.textContent='✓ « '+ti+' » créé — ouverture…';
-  setTimeout(()=>location.href='editeur.html?d='+encodeURIComponent(id),700)
+ amu(t);$('#aci').value='';$('#acr').classList.remove('rdy');abusy=true;
+ const st=ams('Création du document…');
+ try{lsSet('carbon.ai.prompt',t);
+  const id=await addDoc(t.slice(0,60),'');
+  st.textContent='✓ Document créé — ouverture de l’éditeur…';
+  setTimeout(()=>location.href='editeur.html?d='+encodeURIComponent(id),350)
  }catch(e){abusy=false;st.textContent='Erreur : '+e.message}}
 render();
 </script>

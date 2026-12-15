@@ -587,7 +587,7 @@ async function openDoc(){
   ed.innerHTML=o.h||'<p><br></p>';$('#ttl').value=o.t||'Untitled Document';document.title=$('#ttl').value;history.replaceState(null,'',location.pathname+'?d='+DOCID);return}}catch(e){}
  DOCID=newId();l.unshift({id:DOCID,t:'Untitled Document',ts:Date.now()});docsSave(l);history.replaceState(null,'',location.pathname+'?d='+DOCID);
 }
-openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
+openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();aiAuto();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
 /* chat Groq */
 const GU='https://api.groq.com/openai/v1',gm=$('#gm');let gkey='',hist=[],busy=false;
 try{gkey=localStorage.getItem('groqKey')||''}catch(e){}
@@ -609,6 +609,9 @@ function loadChatHist(){try{hist=JSON.parse(lsGet(chatKey())||'[]')||[]}catch(e)
  else cmsg('s','Nouvelle discussion pour ce document.')}
 function clearChat(){hist=[];try{lsDel(chatKey())}catch(e){}$('#cl').innerHTML='';cmsg('s','Discussion effacée.')}
 $('#cx').onclick=clearChat;
+function aiAuto(){const p=lsGet('carbon.ai.prompt');if(!p)return;lsDel('carbon.ai.prompt');
+ $('#ci').value=p;$('#ci').dispatchEvent(new Event('input'));
+ const t0=Date.now();const w=()=>{if(gm.value)send();else if(Date.now()-t0<15000)setTimeout(w,400)};w()}
 /* outils d’édition pour l’IA */
 let aiSel=null;
 const FA={bold:['bold'],italic:['italic'],underline:['underline'],strikethrough:['strikeThrough'],superscript:['superscript'],subscript:['subscript'],align_left:['justifyLeft'],align_center:['justifyCenter'],align_right:['justifyRight'],justify:['justifyFull'],bullet_list:['insertUnorderedList'],numbered_list:['insertOrderedList'],indent:['indent'],outdent:['outdent'],clear_format:['removeFormat'],heading1:['formatBlock','h1'],heading2:['formatBlock','h2'],heading3:['formatBlock','h3'],paragraph:['formatBlock','p'],quote:['formatBlock','blockquote']};
