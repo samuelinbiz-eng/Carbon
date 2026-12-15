@@ -33,7 +33,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #menus button{font-size:9px;font-weight:700;letter-spacing:.4px;color:var(--mut);padding:8px;border-radius:3px}
 #menus button:hover,#menus button.o{background:var(--hov);color:var(--ink)}
 #right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
-#av{width:22px;height:22px;border-radius:50%;background:var(--btn);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;margin-left:6px}
+#av{width:22px;height:22px;border-radius:50%;background:var(--btn);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;margin-left:6px}#av{cursor:pointer}.pbtn{text-align:left;font-size:12px;padding:7px 10px;border-radius:6px;color:var(--ink)}.pbtn:hover{background:var(--hov)}
 #main{flex:1;display:flex;min-height:0}
 #col{flex:1;min-width:0;display:flex;flex-direction:column}
 #tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 12px 0;flex:none}
@@ -131,6 +131,9 @@ mark.cmt:hover{outline:1px solid #d4b106}
 </div>
 <input type="file" id="fi" accept="image/*" hidden>
 <div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const I={
 undo:'<path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/>',
@@ -472,8 +475,8 @@ async function exportShare(){const d={t:$('#ttl').value,html:cleanHTML()};const 
  const b=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const url=location.origin+location.pathname+'#doc='+b;
  if(navigator.share){try{await navigator.share({title:$('#ttl').value||'Document Carbon',url});return}catch(e){}}
  try{await navigator.clipboard.writeText(url);toast('Lien de partage copié ('+Math.round(url.length/1024)+' Ko)')}catch(e){prompt('Copiez ce lien :',url)}}
-async function dupDoc(){const h=cleanHTML();const id=newId(),l=docsList();l.unshift({id,t:($('#ttl').value||'Document')+' (copie)',ts:Date.now()});docsSave(l);await idbSet('doc.'+id,h);location.href='editeur.html?d='+id}
-async function trashDoc(){if(!confirm('Mettre ce document à la corbeille ?'))return;const l=docsList(),m=l.find(x=>x.id===DOCID);if(m){m.del=Date.now();docsSave(l)}location.href='./'}
+async function dupDoc(){const h=cleanHTML();const id=newId(),l=docsList();l.unshift({id,t:($('#ttl').value||'Document')+' (copie)',ts:Date.now()});docsSave(l);await idbSet('doc.'+id,h);if(window.CLOUD&&CLOUD.user)await cloudPush(id);location.href='editeur.html?d='+id}
+async function trashDoc(){if(!confirm('Mettre ce document à la corbeille ?'))return;const l=docsList(),m=l.find(x=>x.id===DOCID);if(m){m.del=Date.now();docsSave(l)}if(window.CLOUD&&CLOUD.user)await cloudPush(DOCID);location.href='./'}
 /* outils exercices / CV */
 function tpl(html,title){if(!confirm('Remplacer le contenu actuel par ce modèle ?'))return;commit();ed.innerHTML=html;$('#ttl').value=title;document.title=title;sync();state();toast('Modèle inséré — personnalisez-le')}
 function cvTpl(){tpl(
@@ -566,6 +569,7 @@ document.addEventListener('selectionchange',()=>{try{state()}catch(e){}});
 function getVers(){try{return JSON.parse(lsGet('carbon.vers.'+DOCID)||'[]')||[]}catch(e){return[]}}
 function saveVer(){if(!DOCID)return 0;const h=cleanHTML(),v=getVers();v.unshift({ts:Date.now(),h:h.slice(0,150000)});try{lsSet('carbon.vers.'+DOCID,JSON.stringify(v.slice(0,20)))}catch(e){}return v.length}
 let st,lastVer=0;function save(){if(!DOCID)return;const h=cleanHTML();idbSet('doc.'+DOCID,h);
+ if(window.CLOUD&&CLOUD.user)cloudPushDebounced(DOCID);
  try{const l=docsList(),m=l.find(x=>x.id===DOCID);if(m){m.t=$('#ttl').value||'Untitled Document';m.ts=Date.now();l.sort((a,b)=>(b.ts||0)-(a.ts||0));docsSave(l)}
   const now=Date.now();if(now-lastVer>300000){lastVer=now;let v=[];try{v=JSON.parse(lsGet('carbon.vers.'+DOCID)||'[]')||[]}catch(e){}v.unshift({ts:now,h:h.slice(0,150000)});lsSet('carbon.vers.'+DOCID,JSON.stringify(v.slice(0,20)))}}catch(e){}
  $('#pill').textContent='SAVED'}
@@ -574,7 +578,7 @@ ed.addEventListener('input',sync);
 /* documents multiples */
 let DOCID=null;
 function docsList(){try{return JSON.parse(localStorage.getItem('carbon.docs')||'[]')}catch(e){return[]}}
-function docsSave(l){try{localStorage.setItem('carbon.docs',JSON.stringify(l))}catch(e){}}
+function docsSave(l){try{localStorage.setItem('carbon.docs',JSON.stringify(l))}catch(e){}if(window.CLOUD&&CLOUD.user&&!CLOUD.merging)cloudPushAllDebounced()}
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 async function openDoc(){
  await migrate();
@@ -742,6 +746,45 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!gm.va
  busy=false}
 $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('#ci').addEventListener('input',()=>{const r=$('#cr'),b=$('#cs'),has=$('#ci').value.trim().length>0;if(has&&!r.classList.contains('rdy')){r.classList.add('rdy');b.style.animation='pop .3s ease';setTimeout(()=>b.style.animation='',320)}else if(!has){r.classList.remove('rdy');b.style.animation=''}});
 if(gkey)loadModels();else cmsg('s','Entrez votre clé API Groq pour démarrer.');
+/* compte + cloud */
+function usrUI(){const e=$('#av');if(!e)return;upopClose();const u=CLOUD.user;
+ e.textContent=u?((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase():'?';
+ e.title=u?((u.displayName||'')+(u.email?' · '+u.email:'')):'Connexion';
+ e.onclick=ev=>authPop(ev.currentTarget)}
+usrUI();
+/* cloud Firebase (auth + firestore) */
+firebase.initializeApp({apiKey:"AIzaSyCx8nNGrXVoaN25NC49pgtK5JU2k6AHsRU",authDomain:"carbon-91169.firebaseapp.com",projectId:"carbon-91169",storageBucket:"carbon-91169.firebasestorage.app",messagingSenderId:"707058114885",appId:"1:707058114885:web:6fde0915ffa53d8cba5e2c"});
+window.CLOUD={user:null,db:firebase.firestore(),auth:firebase.auth(),queue:{},merging:false,t:null};
+function cloudPath(){return CLOUD.db.collection('users').doc(CLOUD.user.uid).collection('docs')}
+function cloudPushDebounced(id){clearTimeout(CLOUD.queue[id]);CLOUD.queue[id]=setTimeout(()=>cloudPush(id),2000)}
+async function cloudPush(id){if(!CLOUD.user)return;try{const m=docsList().find(x=>x.id===id);if(!m)return;
+ await cloudPath().doc(id).set({t:m.t||'',ts:m.ts||0,del:m.del||null,fav:m.fav||null,html:(await idbGet('doc.'+id))||''})}catch(e){}}
+function cloudPushAllDebounced(){clearTimeout(CLOUD.t);CLOUD.t=setTimeout(()=>{docsList().forEach(m=>cloudPush(m.id))},3000)}
+async function cloudPull(){if(!CLOUD.user)return;try{const snap=await cloudPath().get();const l=docsList();let ch=false;
+ for(const d of snap.docs){const c=d.data();let m=l.find(x=>x.id===d.id);
+  if(!m){m={id:d.id,t:c.t||'Sans titre',ts:c.ts||0};if(c.del)m.del=c.del;if(c.fav)m.fav=c.fav;l.unshift(m);ch=true}
+  if((c.ts||0)>=(m.ts||0)){if((c.ts||0)>(m.ts||0)){m.t=c.t||m.t;m.ts=c.ts||m.ts;if(c.del)m.del=c.del;else delete m.del;if(c.fav)m.fav=c.fav;else delete m.fav;ch=true}
+   const loc=await idbGet('doc.'+d.id);
+   if(typeof c.html==='string'&&loc!==c.html){await idbSet('doc.'+d.id,c.html);
+    if(typeof DOCID!=='undefined'&&d.id===DOCID){commit();ed.innerHTML=c.html;aiSel=null;sync();toast('Document synchronisé depuis le cloud')}else if(window.render)render()}}}
+ CLOUD.merging=true;if(ch)docsSave(l);setTimeout(()=>CLOUD.merging=false,200);
+ const ids=new Set(snap.docs.map(d=>d.id));
+ for(const m of l)if(!ids.has(m.id))cloudPush(m.id);
+ if(window.render&&ch)render();usrUI()}catch(e){}}
+CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull()}});
+function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
+ CLOUD.auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p);toast('Connexion impossible : '+e.message)})}
+function cloudSignOut(){CLOUD.auth.signOut().catch(()=>{})}
+let upop=null;function upopClose(){if(upop){upop.remove();upop=null}}
+document.addEventListener('mousedown',e=>{if(upop&&!upop.contains(e.target)&&!e.target.closest('.uav'))upopClose()});
+function authPop(a){upopClose();const u=CLOUD.user;const d=document.createElement('div');
+ d.style.cssText='position:fixed;z-index:70;background:var(--bar);border:1px solid var(--hov);border-radius:8px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:4px;min-width:200px';
+ if(!u){const g=document.createElement('button');g.className='pbtn';g.textContent='Continuer avec Google';g.onclick=()=>{upopClose();cloudSignIn('g')};
+  const m=document.createElement('button');m.className='pbtn';m.textContent='Continuer avec Microsoft';m.onclick=()=>{upopClose();cloudSignIn('ms')};d.append(g,m)}
+ else{const h=document.createElement('div');h.style.cssText='padding:4px 8px 8px;font-size:11px;color:var(--mut);word-break:break-all';h.textContent=((u.displayName||'')+(u.email?' · '+u.email:''))||'Compte';d.appendChild(h);
+  const b=document.createElement('button');b.className='pbtn';b.textContent='Se déconnecter';b.onclick=()=>{upopClose();cloudSignOut()};d.appendChild(b)}
+ document.body.appendChild(d);const r=a.getBoundingClientRect();d.style.top=r.bottom+6+'px';d.style.right=Math.max(6,innerWidth-r.right)+'px';upop=d}
+
 </script>
 </body>
 </html>
