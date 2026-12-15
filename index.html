@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #empty button{background:var(--btn);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;display:flex;gap:6px;align-items:center}
 #ai{padding:0;margin:64px 0 18px}
 #aih{display:flex;justify-content:flex-end;margin-bottom:6px}
-#agm{margin-left:auto;font:11px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:4px 6px;background:var(--bar);color:var(--ink);outline:0;max-width:220px}
+#agm{margin-left:auto;width:200px;max-width:45vw;font:11px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--hov);border-radius:5px;padding:4px 6px;background:var(--bar);color:var(--ink);outline:0;max-width:220px}
 #acl{display:flex;flex-direction:column;gap:6px;padding:6px 2px;max-height:220px;overflow:auto}
 #acl:empty{display:none}
 #acl .mu{align-self:flex-end;background:var(--hov);padding:6px 10px;border-radius:8px;font-size:12px;max-width:80%}
@@ -103,7 +103,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 </div>
 <div id="main">
 <div id="ai">
-  <div id="aih"><select id="agm"><option value="">Modèle…</option></select></div>
+  <div id="aih"><input id="agm" list="agl" placeholder="Modèle" autocomplete="off"><datalist id="agl"></datalist></div>
   <div id="acl"></div>
   <div id="akr"><input id="agk" type="password" placeholder="Clé API" autocomplete="off"><button class="abtn" id="ago">OK</button><button class="lk" id="aadv">API personnalisée</button><div id="aadv2" style="display:none"><input id="agu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="achips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
   <div id="asug"></div>
@@ -269,7 +269,7 @@ function ams(t){const d=document.createElement('div');d.className='ms';d.textCon
 function amu(t){const d=document.createElement('div');d.className='mu';d.textContent=t;$('#acl').appendChild(d);$('#acl').scrollTop=1e9}
 async function loadAModels(){try{const r=await fetch(AGU()+'/models',{headers:{Authorization:'Bearer '+agk}});if(!r.ok)throw new Error(r.status);const j=await r.json();
  const ms=j.data.filter(m=>m.active!==false&&!/whisper|tts|guard|orpheus|playai|embed/i.test(m.id)).map(m=>m.id).sort();
- const last=lsGet('groqModel')||'';agm.innerHTML=ms.map(m=>'<option'+(m===last?' selected':'')+'>'+m+'</option>').join('')}catch(e){ams('Clé invalide ou réseau indisponible.')}}
+ const last=lsGet('groqModel')||'';$('#agl').innerHTML=ms.map(m=>'<option value="'+m+'">').join('');agm.value=last&&ms.includes(last)?last:(ms[0]||'')}catch(e){ams('Clé invalide ou réseau indisponible.')}}
 $('#agu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#aadv2').style.display='flex';if(agk){$('#akr').style.display='none';loadAModels()}
 agm.onchange=()=>lsSet('groqModel',agm.value);
 $('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;const u=$('#agu').value.trim().replace(/\/+$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');lsSet('groqKey',k);location.reload()};
@@ -312,7 +312,7 @@ SUGS.forEach(sg=>{const c=document.createElement('div');c.className='sug';
  asu.appendChild(c)});
 async function aiCreate(){const t=$('#aci').value.trim();if(!t||abusy)return;
  if(!agk){$('#akr').style.display='flex';$('#agk').focus();return ams('Entrez votre clé API pour créer un document.')}
- if(!agm.value)return ams('Choisissez un modèle.');
+ if(!agm.value)return ams('Choisissez ou tapez un nom de modèle.');
  amu(t);$('#aci').value='';$('#acr').classList.remove('rdy');abusy=true;
  const st=ams('Création du document…');
  try{lsSet('carbon.ai.prompt',t);
