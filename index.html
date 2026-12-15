@@ -351,7 +351,6 @@ function usrUI(){const e=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
  const b=e.querySelector('.uav');if(b)b.onclick=ev=>authPop(ev.currentTarget)}
  const au=$('#auth');if(au){au.style.display=u?'none':'flex';
   if(!u){$('#lgg').onclick=()=>cloudSignIn('g');$('#lgm').onclick=()=>cloudSignIn('ms')}}
-usrUI();
 /* cloud Firebase (auth + firestore) */
 firebase.initializeApp({apiKey:"AIzaSyCx8nNGrXVoaN25NC49pgtK5JU2k6AHsRU",authDomain:"carbon-91169.firebaseapp.com",projectId:"carbon-91169",storageBucket:"carbon-91169.firebasestorage.app",messagingSenderId:"707058114885",appId:"1:707058114885:web:6fde0915ffa53d8cba5e2c"});
 window.CLOUD={user:null,db:firebase.firestore(),auth:firebase.auth(),queue:{},merging:false,t:null};
@@ -371,6 +370,7 @@ async function cloudPull(){if(!CLOUD.user)return;try{const snap=await cloudPath(
  const ids=new Set(snap.docs.map(d=>d.id));
  for(const m of l)if(!ids.has(m.id))cloudPush(m.id);
  if(window.render&&ch)render();usrUI()}catch(e){}}
+usrUI();
 CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull()}});
 function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
  CLOUD.auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p);toast('Connexion impossible : '+e.message)})}
