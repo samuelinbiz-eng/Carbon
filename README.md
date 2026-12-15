@@ -1,9 +1,11 @@
 # Carbon
 
-Éditeur de documents en ligne façon Word ou Google Docs, en un seul fichier (`index.html`).
+Éditeur de documents en ligne façon Word ou Google Docs, en deux pages : l'accueil (`index.html`) pour choisir ou créer un document, et l'éditeur (`editeur.html`).
 
 ## Fonctionnalités
 
+- Page d'accueil : liste des documents enregistrés (aperçu, date), création et suppression
+- Plusieurs documents, sauvegardés automatiquement dans le navigateur (localStorage)
 - Feuille A4 paginée ligne par ligne
 - Titre du document dans la barre du haut
 - Menus : FILE, EDIT, VIEW, INSERT, FORMAT, TOOLS, TABLE
@@ -15,7 +17,7 @@
 
 ## Utilisation
 
-Ouvrez `index.html` dans un navigateur. Pour le chat IA, collez votre clé API Groq (`gsk_…`) dans le panneau de chat : elle n'est jamais stockée sur un serveur, elle reste dans votre navigateur.
+Ouvrez `index.html` (accueil) : créez un document ou ouvrez-en un existant, ce qui lance `editeur.html`. Pour le chat IA, collez votre clé API Groq (`gsk_…`) dans le panneau de chat : elle n'est jamais stockée sur un serveur, elle reste dans votre navigateur.
 
 ## Déploiement
 
