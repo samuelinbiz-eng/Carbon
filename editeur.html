@@ -33,7 +33,9 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #menus button{font-size:9px;font-weight:700;letter-spacing:.4px;color:var(--mut);padding:8px;border-radius:3px}
 #menus button:hover,#menus button.o{background:var(--hov);color:var(--ink)}
 #right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
-#av{width:22px;height:22px;border-radius:50%;background:var(--btn);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;margin-left:6px}#av{cursor:pointer}.pbtn{text-align:left;font-size:12px;padding:7px 10px;border-radius:6px;color:var(--ink)}.pbtn:hover{background:var(--hov)}
+#av{width:22px;height:22px;border-radius:50%;background:var(--btn);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;margin-left:6px}#av{cursor:pointer}.pbtn{text-align:left;font-size:12px;padding:7px 10px;border-radius:6px;color:var(--ink)}.pbtn:hover{background:var(--hov)}.uic{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--hov);background:var(--bar)}
+.uic:hover{border-color:var(--ink)}
+#usr{display:flex;gap:4px;align-items:center}
 #main{flex:1;display:flex;min-height:0}
 #col{flex:1;min-width:0;display:flex;flex-direction:column}
 #tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 12px 0;flex:none}
@@ -100,7 +102,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
   <button class="ic" id="back" aria-label="Retour" data-i="back"></button><img id="logo" src="logo.png" alt="Carbon">
   <div id="tt"><input id="ttl" value="Untitled Document" aria-label="Titre du document"><button class="ic" id="pen" aria-label="Renommer" data-i="pen"></button><span id="pill">SAVED</span></div>
   <div id="menus"></div>
-  <div id="right"><button class="ic" id="bell" aria-label="Notifications" data-i="bell"></button><button class="ic" id="shr" aria-label="Partager" data-i="share"></button><div id="av">AB</div></div>
+  <div id="right"><span id="usr"></span><button class="ic" id="bell" aria-label="Notifications" data-i="bell"></button><button class="ic" id="shr" aria-label="Partager" data-i="share"></button><div id="av">AB</div></div>
 </div>
 <div id="main">
   <div id="col">
@@ -747,10 +749,12 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!gm.va
 $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('#ci').addEventListener('input',()=>{const r=$('#cr'),b=$('#cs'),has=$('#ci').value.trim().length>0;if(has&&!r.classList.contains('rdy')){r.classList.add('rdy');b.style.animation='pop .3s ease';setTimeout(()=>b.style.animation='',320)}else if(!has){r.classList.remove('rdy');b.style.animation=''}});
 if(gkey)loadModels();else cmsg('s','Entrez votre clé API Groq pour démarrer.');
 /* compte + cloud */
-function usrUI(){const e=$('#av');if(!e)return;upopClose();const u=CLOUD.user;
- e.textContent=u?((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase():'?';
- e.title=u?((u.displayName||'')+(u.email?' · '+u.email:'')):'Connexion';
- e.onclick=ev=>authPop(ev.currentTarget)}
+const GSVG='<svg viewBox="0 0 24 24" width="15" height="15"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5H1.4v3C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.3-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4v-3H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.6l3.8 3c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>',MSVG='<svg viewBox="0 0 23 23" width="14" height="14"><rect width="10" height="10" fill="#f25022"/><rect x="12" width="10" height="10" fill="#7fba00"/><rect y="12" width="10" height="10" fill="#00a4ed"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>';
+function usrUI(){const e=$('#av'),sp=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
+ if(!u){if(sp)sp.innerHTML='<button class="uic" id="lgo" title="Se connecter avec Google">'+GSVG+'</button><button class="uic" id="lgo2" title="Se connecter avec Microsoft">'+MSVG+'</button>';
+  e.style.display='none';const b1=$('#lgo');if(b1)b1.onclick=()=>cloudSignIn('g');const b2=$('#lgo2');if(b2)b2.onclick=()=>cloudSignIn('ms')}
+ else{if(sp)sp.innerHTML='';e.style.display='';e.textContent=((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase();
+  e.title=(u.displayName||'')+(u.email?' · '+u.email:'');e.onclick=ev=>authPop(ev.currentTarget)}}
 usrUI();
 /* cloud Firebase (auth + firestore) */
 firebase.initializeApp({apiKey:"AIzaSyCx8nNGrXVoaN25NC49pgtK5JU2k6AHsRU",authDomain:"carbon-91169.firebaseapp.com",projectId:"carbon-91169",storageBucket:"carbon-91169.firebasestorage.app",messagingSenderId:"707058114885",appId:"1:707058114885:web:6fde0915ffa53d8cba5e2c"});

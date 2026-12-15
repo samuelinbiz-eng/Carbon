@@ -38,6 +38,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #auth .ab{display:flex;gap:8px;flex-wrap:wrap}
 .pbig{display:flex;align-items:center;gap:8px;background:var(--bar);border:1px solid var(--sb);border-radius:6px;padding:9px 14px;font-size:12px;font-weight:600;color:var(--ink)}
 .pbig:hover{border-color:var(--ink)}
+.uic{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--hov);background:var(--bar)}
+.uic:hover{border-color:var(--ink)}
 #new svg,#imp svg{width:14px;height:14px}
 #main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:22px 16px 40px}
 #hd{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
@@ -291,7 +293,7 @@ function ams(t){const d=document.createElement('div');d.className='ms';d.textCon
 function amu(t){const d=document.createElement('div');d.className='mu';d.textContent=t;$('#acl').appendChild(d);$('#acl').scrollTop=1e9}
 async function loadAModels(){try{const r=await fetch(AGU()+'/models',{headers:{Authorization:'Bearer '+agk}});if(!r.ok)throw new Error(r.status);const j=await r.json();
  const ms=j.data.filter(m=>m.active!==false&&!/whisper|tts|guard|orpheus|playai|embed/i.test(m.id)).map(m=>m.id).sort();
- const last=lsGet('groqModel')||'';$('#agl').innerHTML=ms.map(m=>'<option value="'+m+'">').join('');agm.value=last&&ms.includes(last)?last:(ms[0]||'')}catch(e){ams('Clé invalide ou réseau indisponible.')}}
+ const last=lsGet('groqModel')||'';$('#agl').innerHTML=ms.map(m=>'<option value="'+m+'">').join('');agm.value=last&&ms.includes(last)?last:(ms[0]||'')}catch(e){}}
 $('#agu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#aadv2').style.display='flex';if(agk){$('#akr').style.display='none';loadAModels()}
 agm.onchange=()=>lsSet('groqModel',agm.value);
 $('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;const u=$('#agu').value.trim().replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');lsSet('groqKey',k);location.reload()};
@@ -334,17 +336,19 @@ SUGS.forEach(sg=>{const c=document.createElement('div');c.className='sug';
  asu.appendChild(c)});
 async function aiCreate(){const t=$('#aci').value.trim();if(!t||abusy)return;
  if(!agk){$('#akr').style.display='flex';$('#agk').focus();return}
- if(!agm.value)return ams('Choisissez ou tapez un nom de modèle.');
  $('#aci').value='';$('#acr').classList.remove('rdy');abusy=true;
  try{lsSet('carbon.ai.prompt',t);
   const id=await addDoc(t.slice(0,60),'');
   setTimeout(()=>location.href='editeur.html?d='+encodeURIComponent(id),150)
  }catch(e){abusy=false}}
 /* compte + cloud */
+const GSVG='<svg viewBox="0 0 24 24" width="15" height="15"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5H1.4v3C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.3-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4v-3H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.6l3.8 3c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>',MSVG='<svg viewBox="0 0 23 23" width="14" height="14"><rect width="10" height="10" fill="#f25022"/><rect x="12" width="10" height="10" fill="#7fba00"/><rect y="12" width="10" height="10" fill="#00a4ed"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>';
 function usrUI(){const e=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
- if(!u)e.innerHTML='<button class="lin">Connexion</button>';
+ if(!u)e.innerHTML='<button class="uic" id="lgo" title="Se connecter avec Google">'+GSVG+'</button><button class="uic" id="lgo2" title="Se connecter avec Microsoft">'+MSVG+'</button>';
  else{const n=u.displayName||u.email||'Compte';e.innerHTML='<button class="uav" title="'+esc(n)+'">'+esc((n[0]||'?').toUpperCase())+'</button>'}
- const b=e.querySelector('button');if(b)b.onclick=ev=>authPop(ev.currentTarget)}
+ const b1=$('#lgo');if(b1)b1.onclick=()=>cloudSignIn('g');
+ const b2=$('#lgo2');if(b2)b2.onclick=()=>cloudSignIn('ms');
+ const b=e.querySelector('.uav');if(b)b.onclick=ev=>authPop(ev.currentTarget)}
  const au=$('#auth');if(au){au.style.display=u?'none':'flex';
   if(!u){$('#lgg').onclick=()=>cloudSignIn('g');$('#lgm').onclick=()=>cloudSignIn('ms')}}
 usrUI();
