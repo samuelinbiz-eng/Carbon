@@ -197,7 +197,34 @@ function open(anchor,items,html){closeDD();const d=document.createElement('div')
 document.addEventListener('mousedown',e=>{if(dd&&!dd.contains(e.target)&&!e.target.closest('[data-m],#fnt,#cB,#lsd,#bell'))closeDD()});
 /* font + taille */
 const fonts=['Plus Jakarta Sans','Arial','Georgia','Times New Roman','Courier New','Verdana','Trebuchet MS','Comic Sans MS'];
-$('#fnt').onclick=e=>open(e.currentTarget,fonts.map(f=>[f,()=>{ex('fontName',f);$('#fv').textContent=f}]));
+function applyFont(f){
+ commit();
+ const s=getSelection();
+ if(!s.rangeCount||!ed.contains(s.anchorNode))return;
+ ed.focus();
+ if(s.isCollapsed){
+  const r=s.getRangeAt(0);let b=r.startContainer.nodeType===3?r.startContainer.parentElement:r.startContainer;
+  while(b&&b.parentNode!==ed)b=b.parentNode;
+  if(b&&b!==ed){b.style.fontFamily="'"+f+"'";sync();state()}
+  return;
+ }
+ const r=s.getRangeAt(0),sc=r.startContainer,so=r.startOffset,ec=r.endContainer,eo=r.endOffset,off=selOff(),parts=[];
+ const tw=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let n;
+ while(n=tw.nextNode()){
+  if(!r.intersectsNode(n))continue;
+  const a=n===sc?so:0,z=n===ec?eo:n.length;
+  if(z>a)parts.push([n,a,z]);
+ }
+ for(const[m,a,z]of parts){
+  let t=m;
+  if(z<t.length)t.splitText(z);
+  t=a>0?t.splitText(a):t;
+  const sp=document.createElement('span');sp.style.fontFamily="'"+f+"'";
+  t.parentNode.insertBefore(sp,t);sp.appendChild(t);
+ }
+ s.removeAllRanges();setSel(off);state();sync();
+}
+$('#fnt').onclick=e=>open(e.currentTarget,fonts.map(f=>[f,()=>{applyFont(f);$('#fv').textContent=f}]));
 let size=11;
 function setSize(n){size=Math.max(6,Math.min(72,n));$('#sv').textContent=size+'pt';const s=getSelection();
  if(!s.rangeCount||s.isCollapsed||!ed.contains(s.anchorNode)){commit();ed.style.fontSize=size+'pt';sync();return}
@@ -217,7 +244,7 @@ $('#lsp').onclick=()=>lh(1.5);
 /* pinceau */
 let brush=null;
 $('#pnt').onclick=()=>{const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return toast('Sélectionnez du texte à copier');const el=s.anchorNode.nodeType===3?s.anchorNode.parentElement:s.anchorNode;const c=getComputedStyle(el);brush={b:c.fontWeight>=600,i:c.fontStyle==='italic',c:c.color,f:c.fontFamily.split(',')[0].replace(/["']/g,'')};toast('Format copié : sélectionnez le texte cible')};
-ed.addEventListener('mouseup',()=>{if(brush&&!getSelection().isCollapsed){const b=brush;brush=null;ex('removeFormat');ex('foreColor',b.c);ex('fontName',b.f);if(b.b)ex('bold');if(b.i)ex('italic')}});
+ed.addEventListener('mouseup',()=>{if(brush&&!getSelection().isCollapsed){const b=brush;brush=null;ex('removeFormat');ex('foreColor',b.c);applyFont(b.f);if(b.b)ex('bold');if(b.i)ex('italic')}});
 /* tableaux */
 function cell(){const n=getSelection().anchorNode,el=n&&(n.nodeType===3?n.parentElement:n);return el&&el.closest&&ed.contains(el)?el.closest('td'):null}
 const tbl=(r,c)=>()=>ex('insertHTML','<table>'+('<tr>'+'<td><br></td>'.repeat(c)+'</tr>').repeat(r)+'</table><p><br></p>');
@@ -337,7 +364,7 @@ function runTool(n,a){
    if(FA[x])ex(...FA[x]);
    else if(x==='color')applyCol(v);
    else if(x==='highlight')ex('hiliteColor',v);
-   else if(x==='font'){ex('fontName',v);$('#fv').textContent=v}
+   else if(x==='font'){applyFont(v);$('#fv').textContent=v}
    else if(x==='size')setSize(parseFloat(v));
    else if(x==='line_spacing')lh(parseFloat(v));
    else if(x==='undo'){undo();aiSel=null;return'ok'}
