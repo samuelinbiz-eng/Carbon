@@ -85,6 +85,9 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #cl{flex:1;overflow:auto;padding:10px}
 .m{padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
 .m.u{background:var(--btn);color:#fff;margin-left:auto;max-width:88%;width:fit-content}.m.a{background:transparent;padding-left:2px}.m.s{color:var(--mut);font-size:12px}
+#selbar{position:fixed;z-index:60;display:none;gap:2px;background:var(--bar);border:1px solid var(--sb);border-radius:8px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#selbar button{border:0;background:none;border-radius:6px;padding:4px 8px;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap}
+#selbar button:hover{background:var(--hov)}
 .m.a p{margin:4px 0}.m.a ul,.m.a ol{margin:4px 0;padding-left:18px}.m.a h1,.m.a h2,.m.a h3{font-size:13.5px;margin:8px 0 4px}.m.a blockquote{margin:4px 0;padding-left:8px;border-left:2px solid var(--sb)}
 .m.a code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--hov);padding:1px 4px;border-radius:3px}.m.a pre{background:var(--hov);padding:8px;border-radius:5px;overflow:auto}.m.a pre code{background:transparent;padding:0}
 .ib{display:block;margin-top:6px;color:var(--ink);font-size:12px;font-weight:700;text-decoration:underline}
@@ -732,7 +735,7 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!gm.va
  $('#ci').value='';cmsg('u',t);hist.push({role:'user',content:t});saveChat();busy=true;aiSel=null;
  try{
   for(let round=0;round<8;round++){
-   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'');
+   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
    const out=cmsg('a','…');let acc='';const calls=[];
    const r=await fetch(GU()+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},body:JSON.stringify({model:gm.value,stream:true,tools:TOOLS,tool_choice:'auto',messages:[{role:'system',content:sys},...hist]})});
    if(!r.ok){out.remove();const tx=await r.text();throw new Error(r.status+' '+(r.status===404?'Modèle invalide — vérifiez le nom exact (ex. meta/muse-ember-1.1). ':(/tool/i.test(tx)?'Ce modèle gère mal les outils d’édition : essayez un autre modèle. ':'')+tx.slice(0,140)))}
@@ -757,6 +760,43 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!gm.va
  busy=false}
 $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('#ci').addEventListener('input',()=>{const r=$('#cr'),b=$('#cs'),has=$('#ci').value.trim().length>0;if(has&&!r.classList.contains('rdy')){r.classList.add('rdy');b.style.animation='pop .3s ease';setTimeout(()=>b.style.animation='',320)}else if(!has){r.classList.remove('rdy');b.style.animation=''}});
 if(gkey)loadModels();else cmsg('s','Entrez votre clé API Groq pour démarrer.');
+/* actions rapides sur la sélection */
+function curCtx(){const s=getSelection();if(!s||!s.rangeCount||!ed.contains(s.anchorNode))return'';
+ const a=s.anchorNode,el=a.nodeType===1?a:a.parentElement,b=el&&el.closest?el.closest('p,h1,h2,h3,h4,li,td,th,blockquote'):null;if(!b||!ed.contains(b)||b.classList.contains('hf'))return'';
+ let t='\nTitre du document : '+($('#ttl').value||'Sans titre');
+ t+='\nCurseur : bloc ['+[...ed.children].indexOf(b)+'] « '+b.innerText.replace(/\s+/g,' ').trim().slice(0,200)+' »';
+ const sel=s.toString();if(sel.trim())t+='\nTexte sélectionné par l’utilisateur : « '+sel.replace(/\s+/g,' ').trim().slice(0,500)+' »';return t}
+let qRange=null,qBusy=false;
+const QAS=[['Corriger','Corrige l’orthographe, la grammaire et la ponctuation de ce texte. Renvoie UNIQUEMENT le texte corrigé, sans explication ni guillemets.'],
+ ['Réécrire','Réécris ce texte de manière plus claire et fluide, dans la même langue. Renvoie UNIQUEMENT le texte.'],
+ ['Raccourcir','Raccourcis ce texte en gardant l’essentiel. Renvoie UNIQUEMENT le texte.'],
+ ['Allonger','Développe ce texte avec plus de détails et d’exemples. Renvoie UNIQUEMENT le texte.'],
+ ['• Liste','Transforme ce texte en liste à puces concise. Renvoie UNIQUEMENT la liste (une puce par ligne, préfixée par -).'],
+ ['EN','Traduis ce texte en anglais. Renvoie UNIQUEMENT la traduction.']];
+(function(){const b=document.createElement('div');b.id='selbar';
+ QAS.forEach(q=>{const bt=document.createElement('button');bt.textContent=q[0];
+  bt.onmousedown=e=>{e.preventDefault();aiQuick(q[0].replace('• ',''),q[1])};b.appendChild(bt)});
+ document.body.appendChild(b)})();
+document.addEventListener('selectionchange',()=>{if(qBusy)return;const b=$('#selbar');if(!b)return;
+ const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount){b.style.display='none';return}
+ const r=s.getRangeAt(0);if(!ed.contains(r.commonAncestorContainer)){b.style.display='none';return}
+ qRange=r.cloneRange();const rc=r.getBoundingClientRect();
+ b.style.display='flex';b.style.left=Math.max(8,Math.min(rc.left,innerWidth-360))+'px';b.style.top=Math.max(8,rc.top-38)+'px'});
+addEventListener('scroll',()=>{const b=$('#selbar');if(b)b.style.display='none'},true);
+async function aiQuick(label,pr){if(qBusy)return;
+ if(!gkey||!gm.value){toast('Configurez la clé et le modèle de l’IA dans le chat');return}
+ const txt=qRange?qRange.toString():'';if(!txt.trim())return;
+ const b=$('#selbar');if(b)b.style.display='none';qBusy=true;toast(label+'…');
+ try{const r=await fetch(GU()+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},
+  body:JSON.stringify({model:gm.value,messages:[{role:'system',content:'Tu es un assistant d’édition de texte. Réponds UNIQUEMENT avec le texte transformé demandé, sans commentaire, sans guillemets englobants, dans la langue du texte original sauf demande contraire.'},{role:'user',content:pr+'\n\nTexte :\n'+txt}]})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json(),out=((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim().replace(/^```[a-z]*\n?/,'').replace(/```$/,'').trim();
+  if(!out)throw new Error('réponse vide');
+  const s=getSelection();s.removeAllRanges();s.addRange(qRange);
+  const isList=/^[-•*]\s|\n[-•*]\s/.test(out)||label==='Liste';
+  const html=isList?'<ul>'+out.split(/\n+/).filter(l=>l.trim()).map(l=>'<li>'+esc(l.replace(/^[-•*]\s*/,''))+'</li>').join('')+'</ul>':paras(out);
+  ex('insertHTML',cleanHtml(html));toast('✓ '+label)}catch(e){toast('Erreur IA : '+e.message)}
+ qBusy=false}
 /* compte + cloud */
 const GSVG='<svg viewBox="0 0 24 24" width="15" height="15"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5H1.4v3C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.3-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4v-3H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.6l3.8 3c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>',MSVG='<svg viewBox="0 0 23 23" width="14" height="14"><rect width="10" height="10" fill="#f25022"/><rect x="12" width="10" height="10" fill="#7fba00"/><rect y="12" width="10" height="10" fill="#00a4ed"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>';
 function usrUI(){const e=$('#av'),sp=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
