@@ -823,6 +823,7 @@ async function cloudPull(){if(!CLOUD.user)return;try{const snap=await cloudPath(
  const ids=new Set(snap.docs.map(d=>d.id));
  for(const m of l)if(!ids.has(m.id))cloudPush(m.id);
  if(window.render&&ch)render();usrUI()}catch(e){}}
+let upop=null;
 usrUI();
 CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull()}});
 function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
@@ -834,7 +835,7 @@ function authModal(){const m=document.getElementById('amk');if(m)m.classList.add
  m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('on')});
  const g=document.getElementById('mkg');if(g)g.onclick=()=>{m.classList.remove('on');cloudSignIn('g')};
  const mm=document.getElementById('mkm');if(mm)mm.onclick=()=>{m.classList.remove('on');cloudSignIn('ms')}})();
-let upop=null;function upopClose(){if(upop){upop.remove();upop=null}}
+function upopClose(){if(upop){upop.remove();upop=null}}
 document.addEventListener('mousedown',e=>{if(upop&&!upop.contains(e.target)&&!e.target.closest('.uav'))upopClose()});
 function authPop(a){upopClose();const u=CLOUD.user;const d=document.createElement('div');
  d.style.cssText='position:fixed;z-index:70;background:var(--bar);border:1px solid var(--hov);border-radius:8px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:4px;min-width:200px';
