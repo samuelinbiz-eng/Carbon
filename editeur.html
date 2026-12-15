@@ -56,6 +56,13 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #page h1{font-size:22pt;margin:0 0 8px}#page h2{font-size:16pt;margin:0 0 8px}#page h3{font-size:13pt;margin:0 0 8px}
 #page img{max-width:100%}#page hr.brk{border:0;border-top:1px dashed #c8ced6;margin:0;height:0}
 #page blockquote{margin:0 0 8px 40px}
+#page .ansline{border-bottom:1.5px dotted #8a8f98;min-height:16px;margin:10px 0}
+#page .anssp{border-bottom:1.5px dotted #8a8f98;padding:0 30px}
+#page ol.exa{list-style:none;padding-left:26px;counter-reset:exa}
+#page ol.exa>li{counter-increment:exa}
+#page ol.exa>li::before{content:counter(exa,lower-alpha)') '}
+#page h2.sect{border-bottom:2px solid currentColor;padding-bottom:2px}
+#page .chk{list-style:none;padding-left:6px}#page .chk>li{margin-bottom:6px}
 .dd{position:fixed;background:var(--bar);border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:4px 0;z-index:20;min-width:150px;max-height:320px;overflow:auto}
 .dd button{display:block;width:100%;text-align:left;padding:7px 14px;font-size:12px}.dd button:hover{background:var(--hov)}
 .sw{display:grid;grid-template-columns:repeat(6,22px);gap:4px;padding:8px}.sw button{width:22px;height:22px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.15)}
@@ -101,6 +108,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
       <div class="g"><button class="b" data-c="undo" data-i="undo" aria-label="Annuler"></button><button class="b" data-c="redo" data-i="redo" aria-label="Rétablir"></button></div>
       <div class="g"><button class="b" id="prt" data-i="print" aria-label="Imprimer"></button></div>
       <div class="g"><button class="b" id="pnt" data-i="paint" aria-label="Pinceau de format"></button></div>
+      <div class="g"><button class="b" id="cse" aria-label="Changer la casse" style="font-size:11px;font-weight:700">Aa</button><button class="b" id="emo" aria-label="Emojis et symboles"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5s1.2 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/></svg></button></div>
       <div class="g"><button class="sel" id="fnt"><span id="fv">Plus Jakarta Sans</span><span data-i="dn"></span></button></div>
       <div class="g"><button class="sel" id="siz"><span id="sv">11pt</span></button><div class="ud"><button id="su" data-i="up" aria-label="Plus grand"></button><button id="sd" data-i="dn" aria-label="Plus petit"></button></div></div>
       <div class="g"><button class="b" data-c="bold" data-i="bold" aria-label="Gras"></button><button class="b" data-c="italic" data-i="italic" aria-label="Italique"></button><button class="b" data-c="underline" data-i="underline" aria-label="Souligné"></button></div>
@@ -423,12 +431,61 @@ async function exportShare(){const d={t:$('#ttl').value,html:cleanHTML()};const 
  try{await navigator.clipboard.writeText(url);toast('Lien de partage copié ('+Math.round(url.length/1024)+' Ko)')}catch(e){prompt('Copiez ce lien :',url)}}
 async function dupDoc(){const h=cleanHTML();const id=newId(),l=docsList();l.unshift({id,t:($('#ttl').value||'Document')+' (copie)',ts:Date.now()});docsSave(l);await idbSet('doc.'+id,h);location.href='editeur.html?d='+id}
 async function trashDoc(){if(!confirm('Mettre ce document à la corbeille ?'))return;const l=docsList(),m=l.find(x=>x.id===DOCID);if(m){m.del=Date.now();docsSave(l)}location.href='./'}
+/* outils exercices / CV */
+function tpl(html,title){if(!confirm('Remplacer le contenu actuel par ce modèle ?'))return;commit();ed.innerHTML=html;$('#ttl').value=title;document.title=title;sync();state();toast('Modèle inséré — personnalisez-le')}
+function cvTpl(){tpl(
+ '<div style="text-align:center"><h1 style="margin:0">PRÉNOM NOM</h1><p style="margin:2px 0"><b>Intitulé du poste recherché</b></p><p style="margin:2px 0;color:#555">Ville · 07 00 00 00 00 · email@exemple.com</p></div>'
+ +'<h2 class="sect">Profil</h2><p>Deux ou trois lignes de présentation : votre parcours, vos points forts.</p>'
+ +'<h2 class="sect">Expériences professionnelles</h2><p><b>Intitulé du poste — Nom de l’entreprise</b> <span style="color:#777">(2023 – aujourd’hui)</span></p><ul><li>Réalisation ou mission principale</li><li>Réalisation ou mission principale</li></ul><p><b>Intitulé du poste — Nom de l’entreprise</b> <span style="color:#777">(2021 – 2023)</span></p><ul><li>Réalisation ou mission principale</li></ul>'
+ +'<h2 class="sect">Formation</h2><p><b>Diplôme</b> — Établissement <span style="color:#777">(année)</span></p>'
+ +'<h2 class="sect">Compétences</h2><ul><li>Compétence 1</li><li>Compétence 2</li><li>Compétence 3</li></ul>'
+ +'<h2 class="sect">Langues</h2><p>Français (langue maternelle) · Anglais (courant)</p>','CV - Prénom Nom')}
+function exTpl(){tpl(
+ '<h1 style="text-align:center">Titre de l’exercice</h1>'
+ +'<p><b>Nom :</b> <span class="anssp">&nbsp;</span> <b>Classe :</b> <span class="anssp">&nbsp;</span> <b>Date :</b> <span class="anssp">&nbsp;</span></p>'
+ +'<p><b>Consigne :</b> répondez aux questions suivantes.</p>'
+ +'<ol><li>Première question</li><li class="none">Deuxième question<div class="ansline"></div></li><li>Troisième question<div class="ansline"></div><div class="ansline"></div></li></ol>'
+ +'<p><b> Bonus :</b> <span class="anssp">&nbsp;</span></p>','Exercice')}
+function letTpl(){tpl(
+ '<p style="text-align:right">Prénom Nom<br>Votre adresse<br>Code postal, Ville<br>07 00 00 00 00</p>'
+ +'<p style="text-align:right">Ville, le '+new Date().toLocaleDateString('fr-FR')+'</p>'
+ +'<p><b>Nom du destinataire</b><br>Son adresse</p>'
+ +'<p><b>Objet :</b> <span class="anssp">&nbsp;</span></p>'
+ +'<p>Madame, Monsieur,</p><p>Corps de la lettre…</p><p>Dans l’attente de votre réponse, je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.</p>'
+ +'<p style="text-align:right">Signature</p>','Lettre')}
+function ansLine(){ex('insertHTML','<div class="ansline"></div><p><br></p>')}
+function ansField(){ex('insertHTML','<span class="anssp">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;')}
+function checkList(){ex('insertHTML','<ul class="chk"><li>☐&nbsp; </li><li>☐&nbsp; </li><li>☐&nbsp; </li><li>☐&nbsp; </li></ul><p><br></p>')}
+function numList(){ex('insertHTML','<ol><li><br></li><li><br></li><li><br></li></ol><p><br></p>')}
+function letList(){ex('insertHTML','<ol class="exa"><li><br></li><li><br></li><li><br></li></ol><p><br></p>')}
+function sectTitle(){const t=prompt('Titre de la section :');if(t)ex('insertHTML','<h2 class="sect">'+esc(t)+'</h2><p><br></p>')}
+/* casse + emojis + symboles */
+function changeCase(mode){const s=getSelection();if(!s.rangeCount||s.isCollapsed||!ed.contains(s.anchorNode))return toast('Sélectionnez du texte');
+ const txt=s.toString();let out=txt;
+ if(mode==='up')out=txt.toUpperCase();
+ else if(mode==='low')out=txt.toLowerCase();
+ else if(mode==='cap')out=txt.toLowerCase().replace(/(^|[^\wÀ-ÿ'])([\wÀ-ÿ])/g,(m,a,b)=>a+b.toUpperCase());
+ else if(mode==='sent')out=txt.toLowerCase().replace(/(^\s*|[.!?]\s+)([\wÀ-ÿ])/g,(m,a,b)=>a+b.toUpperCase());
+ commit();document.execCommand('insertText',false,out);sync();state()}
+$('#cse').onclick=()=>open($('#cse'),[['MAJUSCULES',()=>changeCase('up')],['minuscules',()=>changeCase('low')],['Capitale À Chaque Mot',()=>changeCase('cap')],['Comme des phrases',()=>changeCase('sent')]]);
+const EMOJIS='😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 😘 😜 🤪 🤔 🤨 😐 😴 🤤 😎 🤓 🥳 😭 😢 😱 😡 👍 👎 👏 🙏 💪 🤝 ✍️ 👀 🧠 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💯 ✅ ❌ ⚡ 🔥 💧 🌟 ⭐ ✨ 🎉 🎊 🎁 🎈 ☕ 🍕 🍔 🍟 🌮 🍎 🍌 🍓 🥑 🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐸 🐵 🐔 🐧 🦄 🐢 🐝 🦋 🌸 🌼 🌻 🌈 ☀️ 🌙 ⛅ 🌧️ ❄️ ⛄ 🚗 ✈️ 🚀 🏠 ⚽ 🏀 🎾 🎮 🎸 🎧 📚 📝 📌 📎 🔒 🔑 💡 💰 📞 📧 💻 ⌚ 🕐'.split(' ');
+const SYMS='© ® ™ § ¶ † ‡ • … ‰ ± × ÷ ≠ ≈ ≤ ≥ → ← ↔ ↑ ↓ ⇒ ⇐ € £ ¥ ¢ ¤ µ ª º ½ ⅓ ¼ ¾ ¹ ² ³ « » ‹ › “ ” ‘ ’ – —'.split(' ');
+$('#emo').onclick=()=>{const g=document.createElement('div');g.style.cssText='padding:8px;width:290px';
+ const t1=document.createElement('div');t1.style.cssText='font-size:10px;font-weight:700;color:var(--mut);margin:2px 0 6px';t1.textContent='EMOJIS';g.appendChild(t1);
+ const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(10,1fr);gap:2px';
+ EMOJIS.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.style.cssText='font-size:15px;height:26px;border-radius:4px';b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{closeDD();ex('insertText',e)};grid.appendChild(b)});
+ g.appendChild(grid);
+ const t2=document.createElement('div');t2.style.cssText='font-size:10px;font-weight:700;color:var(--mut);margin:10px 0 6px';t2.textContent='SYMBOLES';g.appendChild(t2);
+ const g2=document.createElement('div');g2.style.cssText='display:grid;grid-template-columns:repeat(10,1fr);gap:2px';
+ SYMS.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.style.cssText='font-size:13px;height:24px;border-radius:4px';b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{closeDD();ex('insertText',e)};g2.appendChild(b)});
+ g.appendChild(g2);
+ open($('#emo'),null,g)};
 /* menus */
 const pbreak=()=>ex('insertHTML','<hr class="brk"><p><br></p>');
-const M={FILE:[['Nouveau document',()=>{commit();ed.innerHTML='<p><br></p>';$('#ttl').value='Untitled Document';sync()}],['Enregistrer',()=>{save();toast('Document enregistré')}],['Dupliquer le document',dupDoc],['Mettre à la corbeille',trashDoc],['—',null],['Imprimer / PDF',()=>window.print()],['—',null],['Exporter → Word (.doc)',exportDocWord],['Exporter → Markdown (.md)',exportMd],['Exporter → PNG (page)',exportPng],['Exporter → Document (.carbon.json)',exportJson],['Exporter → Lien de partage',exportShare],['—',null],['Importer → Word (.docx)',()=>importFile('docx')],['Importer → Markdown / texte',()=>importFile('md')],['Importer → HTML',()=>importFile('html')],['Importer → Document (.carbon.json)',importJson]],
+const M={FILE:[['Modèle → CV',cvTpl],['Modèle → Exercice',exTpl],['Modèle → Lettre',letTpl],['—',null],['Nouveau document',()=>{commit();ed.innerHTML='<p><br></p>';$('#ttl').value='Untitled Document';sync()}],['Enregistrer',()=>{save();toast('Document enregistré')}],['Dupliquer le document',dupDoc],['Mettre à la corbeille',trashDoc],['—',null],['Imprimer / PDF',()=>window.print()],['—',null],['Exporter → Word (.doc)',exportDocWord],['Exporter → Markdown (.md)',exportMd],['Exporter → PNG (page)',exportPng],['Exporter → Document (.carbon.json)',exportJson],['Exporter → Lien de partage',exportShare],['—',null],['Importer → Word (.docx)',()=>importFile('docx')],['Importer → Markdown / texte',()=>importFile('md')],['Importer → HTML',()=>importFile('html')],['Importer → Document (.carbon.json)',importJson]],
 EDIT:[['Annuler',undo],['Rétablir',redo],['Rechercher / remplacer…',()=>searchDialog()],['Couper',()=>ex('cut')],['Copier',()=>ex('copy')],['Tout sélectionner',()=>ex('selectAll')]],
 VIEW:[['Zoom +',()=>setZ(zoom+10)],['Zoom −',()=>setZ(zoom-10)],['Zoom 100 %',()=>setZ(100)],['Ajuster à la largeur',fit],['Mode concentration',()=>document.body.classList.toggle('focus')]],
-INSERT:[['Saut de page',pbreak],['Ligne horizontale',()=>ex('insertHTML','<hr>')],['Date du jour',()=>ex('insertHTML',new Date().toLocaleDateString('fr-FR'))],['Image…',()=>$('#fi').click()],['Note de bas de page',addFootnote]],
+INSERT:[['Saut de page',pbreak],['Ligne horizontale',()=>ex('insertHTML','<hr>')],['Date du jour',()=>ex('insertHTML',new Date().toLocaleDateString('fr-FR'))],['Image…',()=>$('#fi').click()],['Note de bas de page',addFootnote],['Ligne de réponse (pointillés)',ansLine],['Champ à remplir (pointillés)',ansField],['Liste à cocher',checkList],['Liste numérotée 1. 2. 3.',numList],['Liste a) b) c)',letList],['Titre de section',sectTitle]],
 FORMAT:[['Gras',()=>ex('bold')],['Italique',()=>ex('italic')],['Souligné',()=>ex('underline')],['Barré',()=>ex('strikeThrough')],['Exposant',()=>ex('superscript')],['Indice',()=>ex('subscript')],['Surligner',()=>ex('hiliteColor','#fff59d')],['Titre 1',()=>ex('formatBlock','h1')],['Titre 2',()=>ex('formatBlock','h2')],['Titre 3',()=>ex('formatBlock','h3')],['Paragraphe',()=>ex('formatBlock','p')]],
 TOOLS:[['Statistiques',()=>toast($('#st').textContent)],['Vérification orthographique',()=>{ed.spellcheck=!ed.spellcheck;toast('Orthographe '+(ed.spellcheck?'activée':'désactivée'))}],['—',null],['Rechercher / remplacer…',()=>searchDialog()],['Table des matières',showTOC],['Commenter la sélection',addComment],['Commentaires',showComments],['Historique des versions',showVersions],['En-tête / pied de page…',hfDialog],['Collage enrichi',()=>{richPaste=!richPaste;lsSet('carbon.richpaste',richPaste?'1':'0');toast('Collage '+(richPaste?'enrichi : la mise en forme est conservée':'brut'))}]],
 TABLE:[['Tableau 2 × 2',tbl(2,2)],['Tableau 3 × 3',tbl(3,3)],['Tableau 4 × 4',tbl(4,4)],['Ajouter une ligne',addRow],['Ajouter une colonne',addCol],['Supprimer le tableau',delTbl]],
