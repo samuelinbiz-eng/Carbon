@@ -354,6 +354,7 @@ SUGS.forEach(sg=>{const c=document.createElement('div');c.className='sug';
  c.onclick=()=>{$('#aci').value=sg[1];$('#aci').dispatchEvent(new Event('input'));aiCreate()};
  asu.appendChild(c)});
 async function aiCreate(){const t=$('#aci').value.trim();if(!t||abusy)return;
+ if(!CLOUD.user){authModal();return}
  if(!agk){$('#akr').style.display='flex';$('#agk').focus();return}
  $('#aci').value='';$('#acr').classList.remove('rdy');abusy=true;
  try{lsSet('carbon.ai.prompt',t);

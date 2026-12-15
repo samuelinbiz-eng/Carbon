@@ -631,7 +631,8 @@ function loadChatHist(){try{hist=JSON.parse(lsGet(chatKey())||'[]')||[]}catch(e)
  else cmsg('s','Nouvelle discussion pour ce document.')}
 function clearChat(){hist=[];try{lsDel(chatKey())}catch(e){}$('#cl').innerHTML='';cmsg('s','Discussion effacée.')}
 $('#cx').onclick=clearChat;
-function aiAuto(){const p=lsGet('carbon.ai.prompt');if(!p)return;lsDel('carbon.ai.prompt');
+function aiAuto(){const p=lsGet('carbon.ai.prompt');if(!p)return;
+ if(!CLOUD.user){authModal();return}lsDel('carbon.ai.prompt');
  $('#ci').value=p;$('#ci').dispatchEvent(new Event('input'));
  const t0=Date.now();const w=()=>{if(gm.value)send();else if(Date.now()-t0<15000)setTimeout(w,400)};w()}
 /* outils d’édition pour l’IA */
@@ -730,7 +731,7 @@ function runTool(n,a){
   return'Erreur : outil inconnu'
  }catch(e){return'Erreur : '+e.message}}
 function insertTxt(t){placeCaret('end');ex('insertHTML',paras(t))}
-async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!gm.value)return cmsg('s','Choisissez ou tapez un nom de modèle (clé d’abord).');
+async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!CLOUD.user){authModal();return}if(!gm.value)return cmsg('s','Choisissez ou tapez un nom de modèle (clé d’abord).');
  try{await loadLib('https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js')}catch(e){}
  $('#ci').value='';cmsg('u',t);hist.push({role:'user',content:t});saveChat();busy=true;aiSel=null;
  try{
@@ -783,7 +784,7 @@ document.addEventListener('selectionchange',()=>{if(qBusy)return;const b=$('#sel
  qRange=r.cloneRange();const rc=r.getBoundingClientRect();
  b.style.display='flex';b.style.left=Math.max(8,Math.min(rc.left,innerWidth-360))+'px';b.style.top=Math.max(8,rc.top-38)+'px'});
 addEventListener('scroll',()=>{const b=$('#selbar');if(b)b.style.display='none'},true);
-async function aiQuick(label,pr){if(qBusy)return;
+async function aiQuick(label,pr){if(qBusy)return;if(!CLOUD.user){authModal();return}
  if(!gkey||!gm.value){toast('Configurez la clé et le modèle de l’IA dans le chat');return}
  const txt=qRange?qRange.toString():'';if(!txt.trim())return;
  const b=$('#selbar');if(b)b.style.display='none';qBusy=true;toast(label+'…');
@@ -825,7 +826,7 @@ async function cloudPull(){if(!CLOUD.user)return;try{const snap=await cloudPath(
  if(window.render&&ch)render();usrUI()}catch(e){}}
 let upop=null;
 usrUI();
-CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull()}});
+CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull();aiAuto()}});
 function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
  CLOUD.auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p);toast('Connexion impossible : '+e.message)})}
 function cloudSignOut(){CLOUD.auth.signOut().catch(()=>{})}
