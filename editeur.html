@@ -68,7 +68,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 .sw{display:grid;grid-template-columns:repeat(6,22px);gap:4px;padding:8px}.sw button{width:22px;height:22px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.15)}
 #chat{width:330px;flex:none;margin:12px 12px 12px 0;background:var(--bar);border-radius:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 #ch,#ck{display:flex;gap:6px;padding:10px;align-items:center}#ch{border-bottom:1px solid var(--hov)}
-#chat select,#chat input[type=password],#chat textarea,#chat input[type=url]{font-size:12px;border:1px solid var(--hov);border-radius:5px;padding:7px 8px;background:transparent;color:var(--ink);min-width:0;outline:0}#ck{flex-wrap:wrap}#gu{flex:1 1 100%}
+#chat select,#chat input[type=password],#chat textarea,#chat input[type=url]{font-size:12px;border:1px solid var(--hov);border-radius:5px;padding:7px 8px;background:transparent;color:var(--ink);min-width:0;outline:0}#ck{flex-wrap:wrap}#gu{flex:1 1 100%}}.lk{font-size:10px;color:var(--mut);text-decoration:underline;flex:none;background:none}.lk:hover{color:var(--ink)}#gadv2{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}#gu{width:100%}#gchips{display:flex;gap:4px}.chip{font-size:10px;border:1px solid var(--hov);border-radius:999px;padding:2px 9px;color:var(--mut)}.chip:hover{color:var(--ink);border-color:var(--sb)}#ck .t{padding:7px 10px}
 #chat select{flex:1}#gk{flex:1}#chat option{color:#222}
 .t{background:var(--btn);color:#fff;border-radius:5px;padding:7px 11px;font-size:11px;font-weight:600;flex:none;display:grid;place-items:center}
 #cs svg{width:15px;height:15px}
@@ -124,7 +124,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
   </div>
   <aside id="chat">
     <div id="ch"><select id="gm"><option value="">Modèles…</option></select><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
-    <div id="ck"><input id="gu" type="url" placeholder="URL API (vide = Groq) — ex. https://apinex.bond/v1" autocomplete="off"><input id="gk" type="password" placeholder="Clé API (gsk_… / sk-…)" autocomplete="off"><button class="t" id="go">Charger</button></div>
+    <div id="ck"><input id="gk" type="password" placeholder="Clé API" autocomplete="off"><button class="t" id="go">OK</button><button class="lk" id="gadv">API personnalisée</button><div id="gadv2" style="display:none"><input id="gu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="gchips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
     <div id="cl"></div>
     <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><textarea id="ci" rows="2" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
   </aside>
@@ -591,7 +591,7 @@ openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();aiAuto();if(docum
 /* chat Groq */
 const GU=()=>lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1',gm=$('#gm');let gkey='',hist=[],busy=false;
 try{gkey=localStorage.getItem('groqKey')||''}catch(e){}
-$('#gk').value=gkey;$('#gu').value=lsGet('carbon.apiurl')||'';$('#ck').style.display=gkey?'none':'flex';
+$('#gk').value=gkey;$('#gu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#gadv2').style.display='flex';$('#ck').style.display=gkey?'none':'flex';
 function cmsg(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('#cl').appendChild(d);$('#cl').scrollTop=1e9;return d}
 async function loadModels(){const k=$('#gk').value.trim();if(!k)return cmsg('s','Entrez votre clé API.');gkey=k;try{localStorage.setItem('groqKey',k)}catch(e){}
  const u=$('#gu').value.trim().replace(/\/+$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');
@@ -602,6 +602,9 @@ async function loadModels(){const k=$('#gk').value.trim();if(!k)return cmsg('s',
  }catch(e){const f=lsGet('groqModel')||(lsGet('carbon.apiurl')?'gpt-6-luna':'');if(f){gm.innerHTML='<option>'+f+'</option>';cmsg('s','Liste des modèles indisponible — modèle « '+f+' » utilisé.')}else cmsg('s','Chargement impossible ('+e.message+'). Vérifiez la clé et l’accès réseau.')}}
 gm.onchange=()=>{try{localStorage.setItem('groqModel',gm.value)}catch(e){}};
 $('#go').onclick=loadModels;$('#kb').onclick=()=>{const c=$('#ck');c.style.display=c.style.display==='none'?'flex':'none'};
+$('#gadv').onclick=()=>{const d=$('#gadv2');d.style.display=d.style.display==='none'?'flex':'none'};
+document.querySelectorAll('#gchips .chip').forEach(c=>c.onclick=()=>{$('#gu').value=c.dataset.u;$('#gk').focus()});
+$('#gk').addEventListener('keydown',e=>{if(e.key==='Enter')loadModels()});
 const chatKey=()=>'carbon.chat.'+(DOCID||'x');
 function saveChat(){try{lsSet(chatKey(),JSON.stringify(hist.filter(m=>m.role==='user'||(m.role==='assistant'&&m.content)).slice(-60)))}catch(e){}}
 function loadChatHist(){try{hist=JSON.parse(lsGet(chatKey())||'[]')||[]}catch(e){hist=[]}

@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #acl:empty{display:none}
 #acl .mu{align-self:flex-end;background:var(--hov);padding:6px 10px;border-radius:8px;font-size:12px;max-width:80%}
 #acl .ms{font-size:11px;color:var(--mut)}
-#akr{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#agu{flex:1 1 100%;border:1px solid var(--hov);border-radius:5px;padding:7px 10px;background:var(--bar);color:var(--ink);font:12px 'Plus Jakarta Sans',Arial,sans-serif;outline:0}#agu:focus{border-color:var(--blue)}
+#akr{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#agu{flex:1 1 100%;border:1px solid var(--hov);border-radius:5px;padding:7px 10px;background:var(--bar);color:var(--ink);font:12px 'Plus Jakarta Sans',Arial,sans-serif;outline:0}#agu:focus{border-color:var(--blue)}.lk{font-size:10px;color:var(--mut);text-decoration:underline}.lk:hover{color:var(--ink)}#aadv2{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}#agu{width:100%}#achips{display:flex;gap:4px}.chip{font-size:10px;border:1px solid var(--hov);border-radius:999px;padding:2px 9px;color:var(--mut)}.chip:hover{color:var(--ink);border-color:var(--sb)}
 #akr:empty{display:none}
 #agk{flex:1;border:1px solid var(--hov);border-radius:5px;padding:7px 10px;background:var(--bar);color:var(--ink);font:12px 'Plus Jakarta Sans',Arial,sans-serif;outline:0}
 #agk:focus{border-color:var(--blue)}
@@ -105,7 +105,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 <div id="ai">
   <div id="aih"><select id="agm"><option value="">Modèle…</option></select></div>
   <div id="acl"></div>
-  <div id="akr"><input id="agu" type="url" placeholder="URL API (vide = Groq) — ex. https://apinex.bond/v1" autocomplete="off"><input id="agk" type="password" placeholder="Clé API (gsk_… / sk-…)" autocomplete="off"><button class="abtn" id="ago">Charger</button></div>
+  <div id="akr"><input id="agk" type="password" placeholder="Clé API" autocomplete="off"><button class="abtn" id="ago">OK</button><button class="lk" id="aadv">API personnalisée</button><div id="aadv2" style="display:none"><input id="agu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="achips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
   <div id="asug"></div>
   <div id="acr"><textarea id="aci" rows="1" placeholder="Décrivez le document à créer… (ex. « Une lettre de motivation pour un stage en marketing »)"></textarea><button id="acs" aria-label="Créer le document"><svg viewBox="0 0 24 24"><path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg></button></div>
 </div>
@@ -270,9 +270,12 @@ function amu(t){const d=document.createElement('div');d.className='mu';d.textCon
 async function loadAModels(){try{const r=await fetch(AGU()+'/models',{headers:{Authorization:'Bearer '+agk}});if(!r.ok)throw new Error(r.status);const j=await r.json();
  const ms=j.data.filter(m=>m.active!==false&&!/whisper|tts|guard|orpheus|playai|embed/i.test(m.id)).map(m=>m.id).sort();
  const last=lsGet('groqModel')||'';agm.innerHTML=ms.map(m=>'<option'+(m===last?' selected':'')+'>'+m+'</option>').join('')}catch(e){ams('Clé invalide ou réseau indisponible.')}}
-$('#agu').value=lsGet('carbon.apiurl')||'';if(agk){$('#akr').style.display='none';loadAModels()}
+$('#agu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#aadv2').style.display='flex';if(agk){$('#akr').style.display='none';loadAModels()}
 agm.onchange=()=>lsSet('groqModel',agm.value);
 $('#ago').onclick=()=>{const k=$('#agk').value.trim();if(!k)return;const u=$('#agu').value.trim().replace(/\/+$/,'');if(u)lsSet('carbon.apiurl',u);else lsDel('carbon.apiurl');lsSet('groqKey',k);location.reload()};
+$('#aadv').onclick=()=>{const d=$('#aadv2');d.style.display=d.style.display==='none'?'flex':'none'};
+document.querySelectorAll('#achips .chip').forEach(c=>c.onclick=()=>{$('#agu').value=c.dataset.u;$('#agk').focus()});
+$('#agk').addEventListener('keydown',e=>{if(e.key==='Enter')$('#ago').click()});
 $('#aci').addEventListener('input',()=>$('#acr').classList.toggle('rdy',!!$('#aci').value.trim()));
 $('#aci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiCreate()}};
 $('#acs').onclick=aiCreate;
