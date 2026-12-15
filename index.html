@@ -21,7 +21,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #top{height:52px;background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 14px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.08);position:sticky;top:0;z-index:40}
 #logo{height:38px;flex:none;background:#fff;border-radius:6px;padding:2px 5px}
 #new,#imp{display:flex;align-items:center;gap:6px;background:var(--btn);color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:6px}
-#new{margin-left:auto}
+#srch{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--mut)}
+#srch:hover{background:var(--hov);color:var(--ink)}
+#srch svg{width:15px;height:15px}
+#top #aih{margin:0}
+#top #agm{margin-left:0;width:150px;font-size:11px;border-radius:999px;padding:4px 10px;background:var(--hov);border-color:transparent}
+#top #agm:focus{background:var(--bar);border-color:var(--blue)}
+#apills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 12px}
+#apills button{font:11px 'Plus Jakarta Sans',Arial,sans-serif;border:1px solid var(--sb);background:transparent;color:var(--mut);border-radius:999px;padding:4px 12px;cursor:pointer}
+#apills button:hover{color:var(--ink);border-color:var(--ink)}
 #new:hover,#imp:hover{filter:brightness(1.15)}
 #thm{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--mut)}
 #thm:hover{background:var(--hov);color:var(--ink)}
@@ -120,15 +128,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 <body>
 <div id="top">
   <img id="logo" src="logo.png" alt="Carbon">
+  <button id="srch" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg></button>
   <button id="new"><svg viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>Nouveau</button>
-  <button id="imp"><svg viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>Importer</button><span id="usr"></span><button id="thm" title="Thème clair / sombre"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+  <button id="imp"><svg viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>Importer</button><div id="aih"><input id="agm" list="agl" placeholder="Modèle (liste ou saisi à la main)" autocomplete="off"><datalist id="agl"></datalist></div><span id="usr"></span><button id="thm" title="Thème clair / sombre"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
 </div>
 <div id="main">
 <div id="ai">
-  <div id="aih"><input id="agm" list="agl" placeholder="Modèle (liste ou saisi à la main)" autocomplete="off"><datalist id="agl"></datalist></div>
   <div id="acl"></div>
   <div id="akr"><input id="agk" type="password" placeholder="Clé API" autocomplete="off"><button class="abtn" id="ago">OK</button><button class="lk" id="aadv">API personnalisée</button><div id="aadv2" style="display:none"><input id="agu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="achips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
   <div id="asug"></div>
+  <div id="apills"><button data-p="cv">CV</button><button data-p="lettre">Lettre</button><button data-p="exo">Exercices</button><button data-p="cr">Compte rendu</button><button data-p="rapport">Rapport</button></div>
   <div id="acr"><textarea id="aci" rows="1" placeholder="Décrivez le document à créer… (ex. « Une lettre de motivation pour un stage en marketing »)"></textarea><button id="acs" aria-label="Créer le document"><svg viewBox="0 0 24 24"><path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg></button></div>
 </div>
 <div id="auth" style="display:none">
@@ -402,6 +411,9 @@ function authPop(a){upopClose();const u=CLOUD.user;const d=document.createElemen
   const b=document.createElement('button');b.className='pbtn';b.textContent='Se déconnecter';b.onclick=()=>{upopClose();cloudSignOut()};d.appendChild(b)}
  document.body.appendChild(d);const r=a.getBoundingClientRect();d.style.top=r.bottom+6+'px';d.style.right=Math.max(6,innerWidth-r.right)+'px';upop=d}
 
+const APILL={cv:'Rédige un CV moderne et professionnel : en-tête avec nom et coordonnées, poste visé, expériences, formations, compétences.',lettre:'Rédige une lettre formelle ',exo:'Crée une série d’exercices avec énoncés et corrigés sur le thème ',cr:'Rédige un compte rendu structuré de la réunion suivante : ',rapport:'Rédige un rapport détaillé et structuré sur le thème '};
+document.querySelectorAll('#apills button').forEach(b=>b.onclick=()=>{$('#aci').value=APILL[b.dataset.p]||'';$('#aci').focus();$('#aci').dispatchEvent(new Event('input'))});
+$('#srch').onclick=()=>{$('#hd').scrollIntoView({behavior:'smooth'});$('#flt').focus()};
 render();
 </script>
 </body>
