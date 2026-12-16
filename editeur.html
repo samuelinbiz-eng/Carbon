@@ -214,16 +214,16 @@ body.kb #chatfab{display:none}
     <div id="ch"><input id="gm" list="gml" placeholder="Modèle (liste ou saisi à la main)" autocomplete="off"><datalist id="gml"></datalist><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
     <div id="ck"><input id="gk" type="password" placeholder="Clé API" autocomplete="off"><button class="t" id="go">OK</button><button class="lk" id="gadv">API personnalisée</button><div id="gadv2" style="display:none"><input id="gu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="gchips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
     <div id="cl"></div>
-    <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cpreviews" style="display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 6px"></div><div id="cr"><button class="t" id="cattach" title="Importer image ou audio" style="background:transparent;color:var(--mut);border:1px solid var(--hov);padding:6px 8px;font-size:18px;font-weight:600">+</button><textarea id="ci" rows="1" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
+    <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cpreviews" style="display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 6px"></div><div id="cr"><button class="t" id="cattach" title="Importer un fichier" style="background:transparent;color:var(--mut);border:1px solid var(--hov);padding:6px 8px;font-size:18px;font-weight:600">+</button><textarea id="ci" rows="1" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
     <div id="chatlock" style="position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff;text-align:center;padding:20px;cursor:pointer">
       <div style="font-weight:600;font-size:15px">Connectez-vous pour utiliser l’assistant IA</div>
       <div style="font-size:12.5px;opacity:.85;max-width:220px">Vos documents et conversations seront sauvegardés dans le cloud</div>
-      <button class="pbig" style="background:var(--btn);color:#fff;margin-top:6px">Se connecter</button>
+      <button class="pbig" style="background:var(--btn);color:#fff;margin-top:6px;border:0;box-shadow:none">Se connecter</button>
     </div>
   </aside>
 </div>
 <input type="file" id="fi" accept="image/*" hidden>
-<input type="file" id="chatfi" accept="image/*,audio/*" hidden>
+<input type="file" id="chatfi" accept="image/*,audio/*,.docx,.pdf,.txt,.html,.htm,.md,.markdown,.json" hidden>
 <button id="chatfab" aria-label="Assistant IA"><svg viewBox="0 0 24 24"><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/></svg></button>
 <div id="toast"></div>
 <div id="amk"><div class="card"><button class="x" id="amkx">✕</button><h3>Connexion / Inscription</h3><p>Créez votre compte ou connectez-vous avec votre adresse email — vos documents seront sauvegardés dans le cloud et synchronisés sur tous vos appareils.</p><button class="pbig" id="mkg"><img src="google.png" alt="" style="width:15px;height:15px;flex:none">Continuer avec Google</button><button class="pbig" id="mkm"><img src="microsoft.png" alt="" style="width:15px;height:15px;flex:none">Continuer avec Microsoft</button><p id="amkerr" style="display:none;font-size:12px;line-height:1.4;color:#b3261e;background:#fdecea;border-radius:8px;padding:8px 10px;margin:8px 0"></p><p style="font-size:11px">Si la connexion échoue : activez Google/Microsoft dans Firebase Console → Authentication, et ajoutez ce site aux domaines autorisés.</p></div></div>
@@ -989,6 +989,7 @@ async function send(){const t=$('#ci').value.trim();if((!t&&!pending.length)||bu
  atts.forEach(p=>{
   if(p.type.startsWith('image/'))html+='<img src="'+p.url+'" style="max-width:100%;border-radius:6px;display:block;margin-bottom:4px">';
   else if(p.type.startsWith('audio/'))html+='<audio controls src="'+p.url+'" style="width:100%;margin-bottom:4px"></audio>';
+  else if(p.type==='text/document')html+='<div style="font-size:12px;opacity:.85;margin-bottom:4px">📄 '+esc(p.name)+'</div>';
  });
  if(t)html+='<div>'+esc(t)+'</div>';
  bubble.innerHTML=html||esc(t);
@@ -998,13 +999,14 @@ async function send(){const t=$('#ci').value.trim();if((!t&&!pending.length)||bu
  if(t)parts.push({type:'text',text:t});
  atts.forEach(p=>{
   if(p.type.startsWith('image/'))parts.push({type:'image_url',image_url:{url:p.url}});
-  else parts.push({type:'text',text:'[Fichier audio joint : '+p.name+']'});
+  else if(p.type==='text/document')parts.push({type:'text',text:'[Contenu du fichier « '+p.name+' »]\n'+p.text});
+  else parts.push({type:'text',text:'[Fichier joint : '+p.name+']'});
  });
  const content=parts.length===1&&parts[0].type==='text'?parts[0].text:parts;
  hist.push({role:'user',content});saveChat();busy=true;aiSel=null;
  try{
   for(let round=0;round<8;round++){
-   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…) avec align (left, center, right, justify) pour l’alignement ; ou select puis format (align_left, align_center, align_right, justify) sur un passage existant. Pour une formule mathématique, utilise insert_html avec <span class=\"kmath\" data-tex=\"FORMULE_LATEX\"></span> (LaTeX pur, sans $). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents. Pour les exercices scolaires : génère des exercices (maths, français, etc.) avec questions, réponses et suggestions de correction. Pour dessiner, utilise insert_html avec du SVG simple ( <svg viewBox="0 0 200 100"><path d="..." stroke="black" fill="none"/></svg> ). Pour placer une image du net, utilise insert_html avec <img src="https://url-valide" alt="description" style="max-width:100%">. Les utilisateurs peuvent aussi coller des URLs d’images. L’utilisateur peut joindre des images dans le chat : analyse-les attentivement et utilise leur contenu pour répondre, générer des exercices, corriger ou modifier le document.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
+   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…) avec align (left, center, right, justify) pour l’alignement ; ou select puis format (align_left, align_center, align_right, justify) sur un passage existant. Pour une formule mathématique, utilise insert_html avec <span class=\"kmath\" data-tex=\"FORMULE_LATEX\"></span> (LaTeX pur, sans $). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents. Pour les exercices scolaires : génère des exercices (maths, français, etc.) avec questions, réponses et suggestions de correction. Pour dessiner, utilise insert_html avec du SVG simple ( <svg viewBox="0 0 200 100"><path d="..." stroke="black" fill="none"/></svg> ). Pour placer une image du net, utilise insert_html avec <img src="https://url-valide" alt="description" style="max-width:100%">. Les utilisateurs peuvent aussi coller des URLs d’images. L’utilisateur peut joindre des images et des fichiers (DOCX, PDF, TXT, HTML, Markdown, JSON) dans le chat : analyse leur contenu attentivement et utilise-le pour répondre, générer des exercices, corriger ou modifier le document.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
    const out=cmsg('a','…');let acc='';const calls=[];
    const r=await fetch(GU()+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},body:JSON.stringify({model:gm.value,stream:true,tools:TOOLS,tool_choice:'auto',messages:[{role:'system',content:sys},...hist]})});
    if(!r.ok){out.remove();const tx=await r.text();throw new Error(r.status+' '+(r.status===404?'Modèle invalide — vérifiez le nom exact (ex. meta/muse-ember-1.1). ':(/tool/i.test(tx)?'Ce modèle gère mal les outils d’édition : essayez un autre modèle. ':'')+tx.slice(0,140)))}
@@ -1033,15 +1035,52 @@ const chatlock=$('#chatlock');
 if(chatlock)chatlock.onclick=()=>authModal();
 $('#chatfi').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  const url=reader.result;
-  const item={name:f.name,type:f.type,url};
-  pending.push(item);
-  renderPreviews();
-  updateSendReady();
- };
- reader.readAsDataURL(f);
+ const name=f.name.toLowerCase();
+ const isDoc=/\.(docx|pdf|txt|html?|md|markdown|json)$/i.test(name)||f.type==='text/plain'||f.type==='text/html'||f.type==='application/json';
+ if(isDoc){
+  toast('Lecture du fichier…');
+  try{
+   let text='';
+   if(name.endsWith('.docx')){
+    await loadLib('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+    const buf=await f.arrayBuffer();
+    text=(await mammoth.extractRawText({arrayBuffer:buf})).value||'';
+   }else if(name.endsWith('.pdf')){
+    await loadLib('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const buf=await f.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    for(let i=1;i<=pdf.numPages;i++){
+     const page=await pdf.getPage(i);
+     const c=await page.getTextContent();
+     text+='\n--- Page '+i+' ---\n'+c.items.map(it=>it.str).join(' ')+'\n';
+    }
+   }else if(name.endsWith('.json')){
+    const d=JSON.parse(await f.text());
+    text=d.html?new DOMParser().parseFromString(d.html,'text/html').body.innerText:(d.t||'')+'\n'+(await f.text()).slice(0,8000);
+   }else{
+    text=await f.text();
+    if(name.endsWith('.html')||name.endsWith('.htm')){
+     text=new DOMParser().parseFromString(text,'text/html').body.innerText||text;
+    }
+   }
+   text=(text||'').trim().slice(0,12000);
+   if(!text)text='(fichier vide)';
+   pending.push({name:f.name,type:'text/document',text,url:''});
+   renderPreviews();
+   updateSendReady();
+   toast('Fichier ajouté au message');
+  }catch(err){toast('Impossible de lire ce fichier');console.error(err)}
+ }else{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const url=reader.result;
+   pending.push({name:f.name,type:f.type,url});
+   renderPreviews();
+   updateSendReady();
+  };
+  reader.readAsDataURL(f);
+ }
  e.target.value='';
 };
 function renderPreviews(){
@@ -1052,6 +1091,8 @@ function renderPreviews(){
   d.style.cssText='position:relative;border:1px solid var(--hov);border-radius:6px;overflow:hidden;background:var(--hov)';
   if(p.type.startsWith('image/')){
    d.innerHTML='<img src="'+p.url+'" style="width:64px;height:64px;object-fit:cover;display:block">';
+  }else if(p.type==='text/document'){
+   d.innerHTML='<div style="width:72px;height:52px;display:grid;place-items:center;font-size:10px;padding:4px;text-align:center;line-height:1.2">📄<br>'+esc(p.name.slice(0,14))+'</div>';
   }else{
    d.innerHTML='<div style="width:64px;height:48px;display:grid;place-items:center;font-size:11px;padding:4px;text-align:center">'+esc(p.name.slice(0,12))+'</div>';
   }
