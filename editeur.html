@@ -566,19 +566,35 @@ async function importFile(kind){
      const wx=new DOMParser().parseFromString(xml,'application/xml');
      const conv=new DOMParser().parseFromString('<div id="cw">'+html+'</div>','text/html');
      const blocks=[...conv.querySelectorAll('p,h1,h2,h3,h4,li,blockquote')];
-     const AL={center:'center',right:'right',both:'justify',left:'left'};
+     const AL={center:'center',right:'right',both:'justify',left:'left',start:'left',end:'right'};
+     const norm=s=>(s||'').replace(/\s+/g,' ').trim().toLowerCase();
      let bi=0;
      [...wx.getElementsByTagNameNS(NS,'p')].forEach(wp=>{
-      const texts=[...wp.getElementsByTagNameNS(NS,'t')].map(t=>t.textContent).join('').trim();
-      if(!texts)return;
-      const el=blocks[bi]||blocks.find(q=>q.textContent.trim()===texts);
-      if(!el){bi++;return;}
-      bi++;
-      // Alignement
-      const jc=wp.getElementsByTagNameNS(NS,'jc')[0];
+      const texts=[...wp.getElementsByTagNameNS(NS,'t')].map(t=>t.textContent).join('');
+      const ntxt=norm(texts);
+      if(!ntxt)return;
+      // Recherche robuste du bloc correspondant
+      let el=null;
+      for(let k=0;k<blocks.length;k++){
+       const idx=(bi+k)%blocks.length;
+       if(norm(blocks[idx].textContent).includes(ntxt.slice(0,Math.min(40,ntxt.length))) || ntxt.includes(norm(blocks[idx].textContent).slice(0,40))){
+        el=blocks[idx];bi=idx+1;break;
+       }
+      }
+      if(!el&&blocks[bi]){el=blocks[bi];bi++;}
+      if(!el)return;
+      // Alignement (direct ou dans pPr)
+      let jc=wp.getElementsByTagNameNS(NS,'jc')[0];
+      if(!jc){
+       const pPr=wp.getElementsByTagNameNS(NS,'pPr')[0];
+       if(pPr)jc=pPr.getElementsByTagNameNS(NS,'jc')[0];
+      }
       if(jc){
-       const v=jc.getAttributeNS(NS,'val')||jc.getAttribute('w:val')||jc.getAttribute('val');
-       if(AL[v])el.style.textAlign=AL[v];
+       const v=(jc.getAttributeNS(NS,'val')||jc.getAttribute('w:val')||jc.getAttribute('val')||'').toLowerCase();
+       if(AL[v]){
+        el.style.textAlign=AL[v];
+        el.setAttribute('data-align',AL[v]);
+       }
       }
       // Styles de run (premier run significatif)
       const r=wp.getElementsByTagNameNS(NS,'r')[0];
@@ -588,14 +604,14 @@ async function importFile(kind){
         const sz=rPr.getElementsByTagNameNS(NS,'sz')[0];
         if(sz){
          const pt=(parseInt(sz.getAttributeNS(NS,'val')||sz.getAttribute('w:val')||'22',10)/2);
-         if(pt)el.style.fontSize=pt+'pt';
+         if(pt&&pt>6)el.style.fontSize=pt+'pt';
         }
         const color=rPr.getElementsByTagNameNS(NS,'color')[0];
         if(color){
          const c=color.getAttributeNS(NS,'val')||color.getAttribute('w:val');
-         if(c&&c!=='auto')el.style.color='#'+c;
+         if(c&&c!=='auto'&&/^[0-9a-fA-F]{6}$/.test(c))el.style.color='#'+c;
         }
-        if(rPr.getElementsByTagNameNS(NS,'b').length)el.style.fontWeight='bold';
+        if(rPr.getElementsByTagNameNS(NS,'b').length)el.style.fontWeight='700';
         if(rPr.getElementsByTagNameNS(NS,'i').length)el.style.fontStyle='italic';
         if(rPr.getElementsByTagNameNS(NS,'u').length)el.style.textDecoration='underline';
        }
