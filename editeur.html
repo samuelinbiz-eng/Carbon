@@ -77,7 +77,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 .dd{position:fixed;background:var(--bar);border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:4px 0;z-index:20;min-width:150px;max-height:320px;overflow:auto}
 .dd button{display:block;width:100%;text-align:left;padding:7px 14px;font-size:13px}.dd button:hover{background:var(--hov)}
 .sw{display:grid;grid-template-columns:repeat(6,22px);gap:4px;padding:8px}.sw button{width:22px;height:22px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.15)}
-#chat{width:330px;flex:none;margin:12px 12px 12px 0;background:var(--bar);border-radius:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#chat{width:330px;flex:none;margin:12px 12px 12px 0;background:var(--bar);border-radius:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
 #ch,#ck{display:flex;gap:6px;padding:10px;align-items:center}#ch{border-bottom:1px solid var(--hov)}
 #chat select,#chat input[type=password],#chat textarea,#chat input[type=url]{font-size:13px;border:1px solid var(--hov);border-radius:5px;padding:7px 8px;background:transparent;color:var(--ink);min-width:0;outline:0}#ck{flex-wrap:wrap}#gu{flex:1 1 100%}}.lk{font-size:11px;color:var(--mut);text-decoration:underline;flex:none;background:none}.lk:hover{color:var(--ink)}#gadv2{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}#gu{width:100%}#gchips{display:flex;gap:4px}.chip{font-size:11px;border:1px solid var(--hov);border-radius:999px;padding:2px 9px;color:var(--mut)}.chip:hover{color:var(--ink);border-color:var(--sb)}#ck .t{padding:7px 10px}
 #gm{flex:1;min-width:0}#gk{flex:1}
@@ -214,7 +214,12 @@ body.kb #chatfab{display:none}
     <div id="ch"><input id="gm" list="gml" placeholder="Modèle (liste ou saisi à la main)" autocomplete="off"><datalist id="gml"></datalist><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
     <div id="ck"><input id="gk" type="password" placeholder="Clé API" autocomplete="off"><button class="t" id="go">OK</button><button class="lk" id="gadv">API personnalisée</button><div id="gadv2" style="display:none"><input id="gu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="gchips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
     <div id="cl"></div>
-    <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><button class="t" id="cattach" title="Importer image ou audio" style="background:transparent;color:var(--mut);border:1px solid var(--hov);padding:6px 8px;font-size:14px">📎</button><textarea id="ci" rows="1" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
+    <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><button class="t" id="cattach" title="Importer image ou audio" style="background:transparent;color:var(--mut);border:1px solid var(--hov);padding:6px 8px;font-size:18px;font-weight:600">+</button><textarea id="ci" rows="1" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
+    <div id="chatlock" style="position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff;text-align:center;padding:20px;cursor:pointer">
+      <div style="font-weight:600;font-size:15px">Connectez-vous pour utiliser l’assistant IA</div>
+      <div style="font-size:12.5px;opacity:.85;max-width:220px">Vos documents et conversations seront sauvegardés dans le cloud</div>
+      <button class="pbig" style="background:var(--btn);color:#fff;margin-top:6px">Se connecter</button>
+    </div>
   </aside>
 </div>
 <input type="file" id="fi" accept="image/*" hidden>
@@ -722,7 +727,7 @@ async function loadModels(){const k=$('#gk').value.trim();if(!k)return cmsg('s',
   const ms=j.data.filter(m=>m.active!==false&&!/whisper|tts|guard|orpheus|playai|embed/i.test(m.id)).map(m=>m.id).sort();
   let last='';try{last=localStorage.getItem('groqModel')||''}catch(e){}
   $('#gml').innerHTML=ms.map(m=>'<option value="'+m+'">').join('');gm.value=last&&ms.includes(last)?last:(ms[0]||'');$('#ck').style.display='none';cmsg('s',ms.length+' modèles chargés.')
- }catch(e){const f=lsGet('groqModel')||(lsGet('carbon.apiurl')?'gpt-6-luna':'');if(f){gm.value=f;cmsg('s','Liste des modèles indisponible — « '+f+' » pré-rempli, modifiable à la main.')}else cmsg('s','Chargement impossible ('+e.message+'). Vérifiez la clé et l’accès réseau.')}}
+ }catch(e){const f=lsGet('groqModel')||(lsGet('carbon.apiurl')?'gpt-6-luna':'');if(f){gm.value=f;cmsg('s','Liste des modèles indisponible — « '+f+' » pré-rempli, modifiable à la main.')}else cmsg('s','Une erreur s’est produite, réessayez.')}}
 gm.onchange=()=>{try{localStorage.setItem('groqModel',gm.value)}catch(e){}};
 $('#go').onclick=loadModels;$('#kb').onclick=()=>{const c=$('#ck');c.style.display=c.style.display==='none'?'flex':'none'};
 $('#gadv').onclick=()=>{const d=$('#gadv2');d.style.display=d.style.display==='none'?'flex':'none'};
@@ -885,23 +890,30 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!CLOUD
     cmsg('s',(bad?'✗ ':'✓ ')+c.name+(a.action?' · '+a.action:a.mode?' · '+a.mode:a.kind?' · '+a.kind:'')+(bad||/remplacement/.test(res)?' — '+res.slice(0,80):''));
     hist.push({role:'tool',tool_call_id:c.id,content:res});saveChat()}
   }
- }catch(e){cmsg('s','Erreur : '+e.message)}
+ }catch(e){cmsg('s','Une erreur s’est produite, réessayez.')}
  busy=false}
 $('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('#ci').addEventListener('input',()=>{const r=$('#cr'),b=$('#cs'),has=$('#ci').value.trim().length>0;if(has&&!r.classList.contains('rdy')){r.classList.add('rdy');b.style.animation='pop .3s ease';setTimeout(()=>b.style.animation='',320)}else if(!has){r.classList.remove('rdy');b.style.animation=''}});
 $('#cattach').onclick=()=>$('#chatfi').click();
+const chatlock=$('#chatlock');
+if(chatlock)chatlock.onclick=()=>authModal();
 $('#chatfi').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const reader=new FileReader();
  reader.onload=()=>{
   const url=reader.result;
+  const d=document.createElement('div');
+  d.className='m u';
   if(f.type.startsWith('image/')){
-   ex('insertHTML','<p><img src="'+url+'" alt="'+esc(f.name)+'" style="max-width:100%"></p>');
-   cmsg('s','Image insérée dans le document.');
+   d.innerHTML='<img src="'+url+'" alt="'+esc(f.name)+'" style="max-width:100%;border-radius:6px;display:block">';
   }else if(f.type.startsWith('audio/')){
-   ex('insertHTML','<p><audio controls src="'+url+'"></audio></p>');
-   cmsg('s','Audio inséré dans le document.');
+   d.innerHTML='<audio controls src="'+url+'" style="width:100%"></audio>';
+  }else{
+   d.textContent=f.name;
   }
-  paginate();
+  $('#cl').appendChild(d);
+  $('#cl').scrollTop=1e9;
+  hist.push({role:'user',content:'[Fichier importé : '+f.name+']'});
+  saveChat();
  };
  reader.readAsDataURL(f);
  e.target.value='';
@@ -963,6 +975,8 @@ async function aiQuick(label,pr){if(qBusy)return;if(!CLOUD.user){authModal();ret
 /* compte + cloud */
 const GSVG='<img src="google.png" alt="" style="width:15px;height:15px;flex:none">',MSVG='<img src="microsoft.png" alt="" style="width:15px;height:15px;flex:none">';
 function usrUI(){const e=$('#av'),sp=$('#usr');if(!e)return;upopClose();const u=CLOUD.user;
+ const lock=$('#chatlock');
+ if(lock)lock.style.display=u?'none':'flex';
  if(!u){if(sp)sp.innerHTML='<button class="uic" id="lgo" title="Se connecter avec Google">'+GSVG+'</button><button class="uic" id="lgo2" title="Se connecter avec Microsoft">'+MSVG+'</button>';
   e.style.display='';e.title='Connexion / Inscription';e.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>';e.onclick=()=>authModal();
   const b1=$('#lgo');if(b1)b1.onclick=()=>authModal();const b2=$('#lgo2');if(b2)b2.onclick=()=>authModal()}
