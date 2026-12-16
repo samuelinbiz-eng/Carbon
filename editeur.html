@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Untitled Document</title>
 <meta name="claude:search" content="Éditeur de documents en ligne façon Word ou Google Docs : feuille A4 paginée ligne par ligne, titre du document dans la barre du haut, menus FILE, EDIT, VIEW, INSERT, FORMAT, TOOLS, TABLE, barre d’outils centrée au-dessus de la feuille, zoom, sauvegarde automatique, et chat IA Groq intégré sur le côté, capable de mettre en forme et de modifier le document avec des outils (gras, couleurs, polices, tableaux).">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -98,7 +98,67 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2d3440;color:#fff;padding:8px 14px;border-radius:16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.s{opacity:1}
 body.focus #tools,body.focus #docbar{display:none}
-@media(max-width:760px){#main{flex-direction:column}#chat{width:auto;height:260px;margin:0 8px 8px}#ttl{width:110px}}
+#chatfab{display:none}
+/* assistant IA : sobre, net, sans fioritures */
+#chat{border:1px solid var(--hov);box-shadow:none}
+#chbar{display:flex;align-items:center;gap:8px;padding:10px 8px 10px 12px;border-bottom:1px solid var(--hov);font-size:13px;font-weight:700;flex:none}
+#chbar svg{width:13px;height:13px;fill:currentColor;stroke:none}
+#chbar span{flex:1}
+#chx{display:none}
+#chat .t{border-radius:0}
+#ch{padding:8px 10px;gap:4px;border-bottom:0}
+#ch #gm{border:0;border-bottom:1px solid var(--hov);border-radius:0;padding:6px 2px;font-size:12px;color:var(--ink);background:transparent;outline:0}
+#ch #gm:focus{border-bottom-color:var(--ink)}
+#ch .t{background:transparent;color:var(--mut);border:1px solid var(--hov);padding:6px 9px;font-weight:500}
+#ch .t:hover{color:var(--ink);border-color:var(--sb)}
+#ch .t svg{width:14px;height:14px}
+#ck{padding:0 10px 10px;border-bottom:1px solid var(--hov)}
+#chat #gk,#chat #gu{border-radius:0}
+#cl{padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+#cl:empty::before{content:"Posez une question ou demandez de modifier votre document.";margin:auto;max-width:220px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.5}
+.m{margin:0;border-radius:2px;padding:8px 11px;line-height:1.55}
+.m.u{background:var(--hov);color:var(--ink);max-width:90%}
+.m.a{padding:0 2px}
+.m.s{text-align:center;padding:0;font-size:11.5px}
+#cf{padding:8px 10px 10px;border-top:1px solid var(--hov)}
+#cf label{margin:0 0 6px;font-size:11.5px;cursor:pointer}
+#cf input[type=checkbox]{accent-color:var(--ink);margin:0}
+#cr{border-color:var(--hov)}
+@media(max-width:760px){
+html{zoom:1}
+html,body{height:100dvh}
+button{-webkit-tap-highlight-color:transparent}
+#top{height:auto;flex-wrap:wrap;gap:0 4px;padding:4px 8px}
+#logo,#pill,#pen{display:none}
+#back{order:0}
+#tt{order:1;flex:1;min-width:0;margin-left:0}
+#right{order:2;gap:2px}
+#menus{order:3;flex:none;width:100%;margin:0}
+#menus button{padding:7px 8px;font-size:10px}
+.ic{width:32px;height:32px}.ic svg{width:17px;height:17px}
+#ttl{width:100%;font-size:16px;padding:6px}
+#av{width:26px;height:26px;font-size:10px}
+#tools{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:4px;padding:5px 6px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#tools::-webkit-scrollbar{display:none}
+.g{height:30px}.b{width:28px;height:26px}.b svg{width:15px;height:15px}
+.sel{height:26px;font-size:11px;padding:0 7px}#fnt{width:100px}#siz{width:40px}#cse{font-size:11px!important}
+#docbar{padding:6px 0;max-width:100%}
+#scroll{padding:0 8px 96px;touch-action:pan-x pan-y}
+#col{min-height:0}
+#chat{position:fixed;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 8px);width:auto;height:auto;margin:0;z-index:40;border-radius:14px 14px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility .25s;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+body.chat-open #chat{transform:none;visibility:visible}
+#chx{display:grid;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--mut);font-size:16px}
+#chx:hover{background:var(--hov)}
+#chatfab{display:grid;place-items:center;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:38px;height:38px;border-radius:0;background:var(--btn);color:#fff;z-index:35;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#chatfab svg{width:18px;height:18px;fill:currentColor;stroke:none}
+body.chat-open #chatfab{display:none}
+#chat select,#chat input[type=password],#chat textarea,#chat input[type=url],#gm,#gk,#ci{font-size:16px}
+.t{padding:9px 12px}
+#toast{bottom:68px;max-width:90vw;text-align:center}
+.dd{max-width:calc(100vw - 8px)}
+.dd button{padding:11px 14px}
+}
+@media print{#chatfab,#chbar{display:none!important}}
 .hf{position:absolute;left:96px;right:96px;text-align:center;font-size:8.5pt;color:#777;pointer-events:none;z-index:1}
 .hf.fn::after{content:counter(pg);counter-increment:pg}
 #page{counter-reset:pg}
@@ -108,9 +168,20 @@ mark.cmt:hover{outline:1px solid #d4b106}
 .fnotes{margin-top:26px;font-size:.85em;color:#444}.fnotes .fnn{margin:2px 0}
 @page{size:A4;margin:0}
 @media print{body{display:block;overflow:visible;background:#fff}#top,#tools,#docbar,#chat{display:none}#main,#col,#scroll{display:block;overflow:visible;padding:0}#wrap{width:auto!important;height:auto!important}#page{transform:none!important}}
+/* mode texte (sans pagination A4) */
+body.txt #wrap,body.txt #docbar{width:100%!important;max-width:760px;height:auto!important;margin-left:auto;margin-right:auto}
+body.txt #page{width:100%!important;min-height:50vh!important;padding:20px 18px 60px;transform:none!important;background:#fff;font-size:16px;line-height:1.55}
+body.txt .hf,body.txt #zmn,body.txt #zv,body.txt #zp{display:none}
+body.txt #tmb{background:#dbe7fb;color:var(--blue)}
+@media(max-width:760px){
+body.kb #tools{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);border-top:1px solid var(--hov);padding:4px 6px}
+body.kb #scroll{padding-bottom:64px}
+body.kb #chatfab{display:none}
+}
 </style>
 </head>
 <body>
+<script>try{var _t=localStorage.getItem("carbon.txt");if(_t===null)_t=matchMedia("(max-width:760px)").matches?"1":"0";if(_t==="1")document.body.classList.add("txt")}catch(e){}</script>
 <div id="top">
   <button class="ic" id="back" aria-label="Retour" data-i="back"></button><img id="logo" src="logo.png" alt="Carbon">
   <div id="tt"><input id="ttl" value="Untitled Document" aria-label="Titre du document"><button class="ic" id="pen" aria-label="Renommer" data-i="pen"></button><span id="pill">SAVED</span></div>
@@ -135,19 +206,21 @@ mark.cmt:hover{outline:1px solid #d4b106}
       <div class="g"><button class="b" data-c="outdent" data-i="out" aria-label="Diminuer le retrait"></button><button class="b" data-c="indent" data-i="ind" aria-label="Augmenter le retrait"></button></div>
       <div class="g"><button class="b" data-c="removeFormat" data-i="clr" aria-label="Effacer le format"></button></div>
     </div>
-    <div id="docbar"><span id="st"></span><div class="g" id="zm"><button class="b" id="zmn" data-i="minus" aria-label="Zoom arrière"></button><button class="zv" id="zv" aria-label="Zoom 100 %">100%</button><button class="b" id="zp" data-i="plus" aria-label="Zoom avant"></button></div></div>
+    <div id="docbar"><span id="st"></span><div class="g" id="zm"><button class="b" id="tmb" aria-label="Mode texte / page A4" title="Mode texte / page A4"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h12"/></svg></button><button class="b" id="zmn" data-i="minus" aria-label="Zoom arrière"></button><button class="zv" id="zv" aria-label="Zoom 100 %">100%</button><button class="b" id="zp" data-i="plus" aria-label="Zoom avant"></button></div></div>
     <div id="scroll"><div id="wrap"><div id="page" contenteditable="true" spellcheck="true"><p><br></p></div></div></div>
   </div>
   <aside id="chat">
+    <div id="chbar"><svg viewBox="0 0 24 24"><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/></svg><span>Assistant IA</span><button id="chx" aria-label="Fermer">✕</button></div>
     <div id="ch"><input id="gm" list="gml" placeholder="Modèle (liste ou saisi à la main)" autocomplete="off"><datalist id="gml"></datalist><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
     <div id="ck"><input id="gk" type="password" placeholder="Clé API" autocomplete="off"><button class="t" id="go">OK</button><button class="lk" id="gadv">API personnalisée</button><div id="gadv2" style="display:none"><input id="gu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="gchips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
     <div id="cl"></div>
-    <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><textarea id="ci" rows="2" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
+    <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><textarea id="ci" rows="1" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
   </aside>
 </div>
 <input type="file" id="fi" accept="image/*" hidden>
+<button id="chatfab" aria-label="Assistant IA"><svg viewBox="0 0 24 24"><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/></svg></button>
 <div id="toast"></div>
-<div id="amk"><div class="card"><button class="x" id="amkx">✕</button><h3>Connexion / Inscription</h3><p>Créez votre compte ou connectez-vous avec votre adresse email — vos documents seront sauvegardés dans le cloud et synchronisés sur tous vos appareils.</p><button class="pbig" id="mkg"><img src="google.png" alt="" style="width:15px;height:15px;flex:none">Continuer avec Google</button><button class="pbig" id="mkm"><img src="microsoft.png" alt="" style="width:15px;height:15px;flex:none">Continuer avec Microsoft</button><p style="font-size:11px">Si la connexion échoue : activez Google/Microsoft dans Firebase Console → Authentication, et ajoutez ce site aux domaines autorisés.</p></div></div>
+<div id="amk"><div class="card"><button class="x" id="amkx">✕</button><h3>Connexion / Inscription</h3><p>Créez votre compte ou connectez-vous avec votre adresse email — vos documents seront sauvegardés dans le cloud et synchronisés sur tous vos appareils.</p><button class="pbig" id="mkg"><img src="google.png" alt="" style="width:15px;height:15px;flex:none">Continuer avec Google</button><button class="pbig" id="mkm"><img src="microsoft.png" alt="" style="width:15px;height:15px;flex:none">Continuer avec Microsoft</button><p id="amkerr" style="display:none;font-size:12px;line-height:1.4;color:#b3261e;background:#fdecea;border-radius:8px;padding:8px 10px;margin:8px 0"></p><p style="font-size:11px">Si la connexion échoue : activez Google/Microsoft dans Firebase Console → Authentication, et ajoutez ce site aux domaines autorisés.</p></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -226,6 +299,7 @@ function splitAt(b,lim,target){
  r.insertNode(s);return true}
 function paginate(){
  if(comp)return;
+ if(document.body.classList.contains('txt')){clearPg();ed.style.minHeight='';ed.querySelectorAll('.hf').forEach(x=>x.remove());const dv=document.createElement('div');dv.innerHTML=cleanHTML();const w=(dv.textContent||'').trim().split(/\s+/).filter(Boolean).length;$('#st').textContent=w+(w>1?' mots':' mot');fixH();return}
  clearPg();ed.style.minHeight=PH+'px';let force=false;
  for(const b of [...ed.children]){
   if(b.classList.contains('hf'))continue;
@@ -248,7 +322,7 @@ function paginate(){
 let dd=null;function closeDD(){if(dd){dd.remove();dd=null;document.querySelectorAll('#menus .o').forEach(x=>x.classList.remove('o'))}}
 function open(anchor,items,html){closeDD();const d=document.createElement('div');d.className='dd';
  if(html){d.appendChild(html)}else items.forEach(it=>{if(!it[1]){const s=document.createElement('div');s.style.cssText='height:1px;background:var(--hov);margin:4px 0';d.appendChild(s);return}const b=document.createElement('button');b.textContent=it[0];b.onmousedown=e=>e.preventDefault();b.onclick=()=>{closeDD();it[1]()};d.appendChild(b)});
- document.body.appendChild(d);const r=anchor.getBoundingClientRect();d.style.top=r.bottom+4+'px';d.style.left=Math.max(4,Math.min(r.left,innerWidth-d.offsetWidth-4))+'px';dd=d;anchor.classList.add('o')}
+ document.body.appendChild(d);const r=anchor.getBoundingClientRect();d.style.top=flipTop(r,d,4)+'px';d.style.left=Math.max(4,Math.min(r.left,innerWidth-d.offsetWidth-4))+'px';dd=d;anchor.classList.add('o')}
 document.addEventListener('mousedown',e=>{if(dd&&!dd.contains(e.target)&&!e.target.closest('[data-m],#fnt,#cB,#hl,#hld,#lsd,#bell'))closeDD()});
 /* font + taille */
 const GFONTS=["Roboto","Open Sans","Google Sans","Inter","Montserrat","Poppins","Lato","Arimo","Roboto Condensed","Oswald","DM Sans","Nunito","Raleway","Nunito Sans","Manrope","Rubik","Outfit","Plus Jakarta Sans","Kanit","Ubuntu","Archivo","Work Sans","Figtree","Bebas Neue","Archivo Black","Quicksand","IBM Plex Sans","Barlow","Jost","Mulish","Prompt","PT Sans","Saira","Source Sans 3","Space Grotesk","Share Tech","Smooch Sans","Google Sans Flex","Fira Sans","Barlow Condensed","Titillium Web","Karla","Inter Tight","Anton","Schibsted Grotesk","Heebo","Bricolage Grotesque","Roboto Flex","Fjalla One","Libre Franklin","Public Sans","Geist","Sora","Josefin Sans","Assistant","Cairo","Urbanist","Instrument Sans","Lexend","Dosis","Merriweather Sans","Hind Siliguri","Fredoka","Cabin","Nanum Gothic","M PLUS Rounded 1c","Red Hat Display","Onest","Rajdhani","Barlow Semi Condensed","Exo 2","Mukta","Hind","Epilogue","Oxygen","Orbitron","Tajawal","Hanken Grotesk","Overpass","Teko","Ramabhadra","Chakra Petch","Anek Telugu","Zen Kaku Gothic New","Unbounded","PT Sans Narrow","IBM Plex Sans Arabic","Albert Sans","Be Vietnam Pro","Maven Pro","Questrial","Abel","M PLUS 1p","Lexend Deca","Archivo Narrow","Almarai","Asap","Varela Round","League Spartan","Geologica","ABeeZee","Play","Zen Maru Gothic","Exo","Syne","Saira Condensed","Red Hat Text","Atkinson Hyperlegible","Sarabun","LINE Seed JP","Alegreya Sans","News Cycle","Asap Condensed","Rethink Sans","Alata","Sofia Sans","Hammersmith One","Fira Sans Condensed","Golos Text","Montserrat Alternates","Readex Pro","Catamaran","Tenor Sans","Chivo","Gothic A1","Alexandria","Lexend Giga","Hind Madurai","Russo One","IBM Plex Sans Condensed","Signika","Encode Sans","Khand","Acme","Rubik Mono One","Yanone Kaffeesatz","Cantarell","Commissioner","Antonio","Arsenal","Advent Pro","Kumbh Sans","Yantramanav","Quantico","Viga","League Gothic","Philosopher","TikTok Sans","BIZ UDPGothic","Host Grotesk","Changa","Alumni Sans","Vazirmatn","Paytone One","Gruppo","Francois One","IBM Plex Sans Thai","Black Han Sans","Sen","Didact Gothic","Jua","Sawarabi Gothic","Bai Jamjuree","PT Sans Caption","Radio Canada","Quattrocento Sans","Sofia Sans Condensed","Encode Sans Condensed","Andika","Istok Web","Playfair Display","Roboto Slab","Merriweather","Lora","Cormorant Garamond","PT Serif","Libre Baskerville","Instrument Serif","Fraunces","EB Garamond","DM Serif Display","Newsreader","Bitter","Source Serif 4","Cinzel","Bodoni Moda","Faustina","Crimson Text","Arvo","Domine","Slabo 27px","Marcellus","Cormorant","Frank Ruhl Libre","Spectral","Zilla Slab","IBM Plex Serif","Sanchez","Nanum Myeongjo","Amiri","Playfair","Roboto Serif","Crimson Pro","Andada Pro","Shippori Mincho","Literata","Baskervville","Prata","Bree Serif","Vollkorn","DM Serif Text","Cardo","Libre Caslon Text","Alegreya","Crete Round","Tinos","Aleo","Zen Old Mincho","Sawarabi Mincho","STIX Two Text","Old Standard TT","Noticia Text","Gelasio","Gilda Display","Quattrocento","Unna","Antic Slab","Martel","Playfair Display SC","Rokkitt","Josefin Slab","Abhaya Libre","Neuton","Sorts Mill Goudy","Cormorant Infant","Shippori Mincho B1","Eczar","Libre Bodoni","GFS Didot","Volkhov","Lusitana","Gloock","Vidaloka","Besley","Arapey","Petrona","Young Serif","Tiro Devanagari Hindi","Alice","Ultra","Bevan","Libre Caslon Display","Gowun Batang","Mate","Kaisei Decol","Taviraj","Lateef","Adamina","Castoro","Aref Ruqaa","Trirong","Ovo","Platypi","Rufina","IM Fell English","Suez One","Antic Didone","Marcellus SC","Kreon","Kiwi Maru","Inria Serif","Pridi","Graduate","Bellefair","Karma","Tiro Bangla","Cormorant SC","Oranienbaum","Kameron","Yuji Mai","Rozha One","Hepta Slab","Radley","Cantata One","Lustria","PT Serif Caption","Yrsa","Brygada 1918","Ibarra Real Nova","BIZ UDPMincho","Roboto Mono","JetBrains Mono","Inconsolata","IBM Plex Mono","Source Code Pro","Geist Mono","DM Mono","Space Mono","Google Sans Code","Courier Prime","Fira Code","Share Tech Mono","VT323","PT Mono","Ubuntu Mono","Fira Mono","Anonymous Pro","Cousine","Martian Mono","Overpass Mono","Spline Sans Mono","Cutive Mono","Azeret Mono","Fragment Mono","Chivo Mono","Sometype Mono","Red Hat Mono","B612 Mono","Oxygen Mono","Monofett","Zeyada","Dancing Script","Caveat","Pacifico","Satisfy","Great Vibes","Shadows Into Light","Permanent Marker","Patrick Hand","Kalam","Indie Flower","Yellowtail","Delius","Nanum Gothic Coding","Comic Neue","Amatic SC","Allura","Kaushan Script","Pinyon Script","Courgette","Sacramento","Tangerine","Architects Daughter","Homemade Apple","Gloria Hallelujah","Alex Brush","Nanum Pen Script","Reenie Beanie","Cookie","Merienda","Mrs Saint Delafield","Nothing You Could Do","Handlee","Parisienne","Rock Salt","Gochi Hand","Mr Dafoe","Caveat Brush","Amita","Ms Madi","Black Ops One","Lobster Two","Changa One","Alfa Slab One","Bungee","Baloo 2","Lobster","Comfortaa","Gravitas One","Lilita One","Abril Fatface","Oleo Script","Titan One","Luckiest Guy","Press Start 2P","Righteous","Bangers","Special Elite","Dela Gothic One","Rowdies","Patua One","Fugaz One","Creepster","Libre Barcode 39","Poiret One","Oxanium","Passion One","Gabarito","Playball","Rammetto One","Audiowide","Chelsea Market","Cinzel Decorative","Yeseva One","Forum","Goldman","Staatliches","Concert One","Averia Serif Libre","Pixelify Sans"];
@@ -356,11 +430,11 @@ function delTbl(){const c=cell();if(!c)return toast('Placez le curseur dans un t
 /* zoom (transform, pour que les mesures restent exactes) */
 let zoom=100;
 function fixH(){$('#wrap').style.height=ed.offsetHeight*zoom/100+'px'}
-function setZ(z){zoom=Math.max(50,Math.min(200,z));ed.style.transform='scale('+zoom/100+')';$('#wrap').style.width=$('#docbar').style.width=794*zoom/100+'px';$('#zv').textContent=zoom+'%';fixH()}
-function fit(){setZ(Math.max(50,Math.min(100,Math.floor(($('#scroll').clientWidth-32)/794*10)*10)))}
+function setZ(z){zoom=Math.max(25,Math.min(200,z));ed.style.transform='scale('+zoom/100+')';$('#wrap').style.width=$('#docbar').style.width=794*zoom/100+'px';$('#zv').textContent=zoom+'%';fixH()}
+function fit(){const m=matchMedia('(max-width:760px)').matches,r=($('#scroll').clientWidth-(m?16:32))/794;setZ(m?Math.max(25,Math.min(100,Math.floor(r*100))):Math.max(50,Math.min(100,Math.floor(r*10)*10)))}
 /* fonctionnalités document */
 let richPaste=lsGet('carbon.richpaste')==='1';
-function dialog(build,anchor){closeDD();const d=document.createElement('div');d.className='dd';d.style.minWidth='280px';build(d);document.body.appendChild(d);const r=(anchor||$('#bell')).getBoundingClientRect();d.style.top=r.bottom+6+'px';d.style.left=Math.max(4,Math.min(r.left,innerWidth-d.offsetWidth-4))+'px';dd=d}
+function dialog(build,anchor){closeDD();const d=document.createElement('div');d.className='dd';d.style.minWidth='280px';build(d);document.body.appendChild(d);const r=(anchor||$('#bell')).getBoundingClientRect();d.style.top=flipTop(r,d,6)+'px';d.style.left=Math.max(4,Math.min(r.left,innerWidth-d.offsetWidth-4))+'px';dd=d}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDD()});
 /* multi-onglets */
 let tabCh=null;const TABID=Math.random().toString(36).slice(2);const tabSeen={};let dupWarned=false;
@@ -565,7 +639,7 @@ $('#emo').onclick=()=>{const g=document.createElement('div');g.style.cssText='pa
 const pbreak=()=>ex('insertHTML','<hr class="brk"><p><br></p>');
 const M={FILE:[['Modèle → CV',cvTpl],['Modèle → Exercice',exTpl],['Modèle → Lettre',letTpl],['—',null],['Nouveau document',()=>{commit();ed.innerHTML='<p><br></p>';$('#ttl').value='Untitled Document';sync()}],['Enregistrer',()=>{save();toast('Document enregistré')}],['Dupliquer le document',dupDoc],['Mettre à la corbeille',trashDoc],['—',null],['Imprimer / PDF',()=>window.print()],['—',null],['Exporter → Word (.doc)',exportDocWord],['Exporter → Markdown (.md)',exportMd],['Exporter → PNG (page)',exportPng],['Exporter → Document (.carbon.json)',exportJson],['Exporter → Lien de partage',exportShare],['—',null],['Importer → Word (.docx)',()=>importFile('docx')],['Importer → Markdown / texte',()=>importFile('md')],['Importer → HTML',()=>importFile('html')],['Importer → Document (.carbon.json)',importJson]],
 EDIT:[['Annuler',undo],['Rétablir',redo],['Rechercher / remplacer…',()=>searchDialog()],['Couper',()=>ex('cut')],['Copier',()=>ex('copy')],['Tout sélectionner',()=>ex('selectAll')]],
-VIEW:[['Zoom +',()=>setZ(zoom+10)],['Zoom −',()=>setZ(zoom-10)],['Zoom 100 %',()=>setZ(100)],['Ajuster à la largeur',fit],['Mode concentration',()=>document.body.classList.toggle('focus')]],
+VIEW:[['Zoom +',()=>setZ(zoom+10)],['Zoom −',()=>setZ(zoom-10)],['Zoom 100 %',()=>setZ(100)],['Ajuster à la largeur',fit],['Mode texte / Page A4',()=>setTxt(!document.body.classList.contains('txt'))],['Mode concentration',()=>document.body.classList.toggle('focus')]],
 INSERT:[['Saut de page',pbreak],['Ligne horizontale',()=>ex('insertHTML','<hr>')],['Date du jour',()=>ex('insertHTML',new Date().toLocaleDateString('fr-FR'))],['Image…',()=>$('#fi').click()],['Note de bas de page',addFootnote],['Ligne de réponse (pointillés)',ansLine],['Champ à remplir (pointillés)',ansField],['Liste à cocher',checkList],['Liste numérotée 1. 2. 3.',numList],['Liste a) b) c)',letList],['Titre de section',sectTitle]],
 FORMAT:[['Gras',()=>ex('bold')],['Italique',()=>ex('italic')],['Souligné',()=>ex('underline')],['Barré',()=>ex('strikeThrough')],['Exposant',()=>ex('superscript')],['Indice',()=>ex('subscript')],['Surligner',()=>ex('hiliteColor','#fff59d')],['Titre 1',()=>ex('formatBlock','h1')],['Titre 2',()=>ex('formatBlock','h2')],['Titre 3',()=>ex('formatBlock','h3')],['Paragraphe',()=>ex('formatBlock','p')]],
 TOOLS:[['Statistiques',()=>toast($('#st').textContent)],['Vérification orthographique',()=>{ed.spellcheck=!ed.spellcheck;toast('Orthographe '+(ed.spellcheck?'activée':'désactivée'))}],['—',null],['Rechercher / remplacer…',()=>searchDialog()],['Table des matières',showTOC],['Commenter la sélection',addComment],['Commentaires',showComments],['Historique des versions',showVersions],['En-tête / pied de page…',hfDialog],['Collage enrichi',()=>{richPaste=!richPaste;lsSet('carbon.richpaste',richPaste?'1':'0');toast('Collage '+(richPaste?'enrichi : la mise en forme est conservée':'brut'))}]],
@@ -857,16 +931,35 @@ async function cloudPull(){if(!CLOUD.user)return;try{const snap=await cloudPath(
  if(window.render&&ch)render();usrUI()}catch(e){}}
 let upop=null;
 usrUI();
-CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){cloudPull();cloudUserSync(u);aiAuto()}});
-function cloudSignIn(kind){const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
- CLOUD.auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p);toast('Connexion impossible : '+e.message)})}
+CLOUD.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>CLOUD.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{}));
+function authShow(t){const m=document.getElementById('amk'),p=document.getElementById('amkerr');if(m&&t)m.classList.add('on');if(p){p.textContent=t||'';p.style.display=t?'':'none'}}
+function authHide(){const m=document.getElementById('amk');if(m)m.classList.remove('on');authShow('')}
+function authErr(e){const c=(e&&e.code)||'';
+ if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return '';
+ if(c==='auth/unauthorized-domain')return 'Domaine non autorisé : dans Firebase Console → Authentication → Settings → Authorized domains, ajoutez « '+location.hostname+' ».';
+ if(c==='auth/operation-not-allowed')return 'Ce mode de connexion n’est pas activé : Firebase Console → Authentication → Sign-in method (Google / Microsoft).';
+ if(c==='auth/account-exists-with-different-credential')return 'Un compte existe déjà avec cet e-mail via l’autre fournisseur. Essayez avec l’autre bouton (Google ou Microsoft).';
+ if(c==='auth/network-request-failed')return 'Pas de connexion internet. Réessayez.';
+ if(c==='auth/web-storage-unsupported'||c==='auth/internal-error')return 'Le navigateur bloque le stockage (navigation privée ou navigateur intégré). Ouvrez la page dans Chrome ou Safari.';
+ if(c==='auth/invalid-api-key'||c==='auth/api-key-not-valid.-please-pass-a-valid-api-key.')return 'Clé API Firebase invalide.';
+ return 'Connexion impossible ('+(c||'erreur')+') : '+((e&&e.message)||'');}
+CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u;usrUI();if(u){authHide();cloudPull();cloudUserSync(u);aiAuto()}});
+CLOUD.auth.getRedirectResult().catch(e=>{const t=authErr(e);if(t)authShow(t)});
+let signing=false;
+function cloudSignIn(kind){if(signing)return;signing=true;authShow('');
+ const p=kind==='ms'?new firebase.auth.OAuthProvider('microsoft.com'):new firebase.auth.GoogleAuthProvider();
+ p.setCustomParameters({prompt:'select_account'});
+ const fail=e=>{const t=authErr(e);if(t)authShow(t)};
+ CLOUD.auth.signInWithPopup(p).then(()=>{authHide()}).catch(e=>{
+  if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return CLOUD.auth.signInWithRedirect(p).catch(fail);
+  fail(e)}).finally(()=>{signing=false})}
 function cloudSignOut(){CLOUD.auth.signOut().catch(()=>{})}
 function authModal(){const m=document.getElementById('amk');if(m)m.classList.add('on')}
 (function(){const m=document.getElementById('amk');if(!m)return;
- const x=document.getElementById('amkx');if(x)x.onclick=()=>m.classList.remove('on');
+ const x=document.getElementById('amkx');if(x)x.onclick=()=>authHide();
  m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('on')});
- const g=document.getElementById('mkg');if(g)g.onclick=()=>{m.classList.remove('on');cloudSignIn('g')};
- const mm=document.getElementById('mkm');if(mm)mm.onclick=()=>{m.classList.remove('on');cloudSignIn('ms')}})();
+ const g=document.getElementById('mkg');if(g)g.onclick=()=>cloudSignIn('g');
+ const mm=document.getElementById('mkm');if(mm)mm.onclick=()=>cloudSignIn('ms')})();
 function upopClose(){if(upop){upop.remove();upop=null}}
 document.addEventListener('mousedown',e=>{if(upop&&!upop.contains(e.target)&&!e.target.closest('.uav'))upopClose()});
 function authPop(a){upopClose();const u=CLOUD.user;const d=document.createElement('div');
@@ -877,6 +970,37 @@ function authPop(a){upopClose();const u=CLOUD.user;const d=document.createElemen
   const b=document.createElement('button');b.className='pbtn';b.textContent='Se déconnecter';b.onclick=()=>{upopClose();cloudSignOut()};d.appendChild(b)}
  document.body.appendChild(d);const r=a.getBoundingClientRect(),z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;d.style.top=(r.bottom+6)/z+'px';d.style.right=Math.max(6,(innerWidth-r.right)/z)+'px';upop=d}
 
+</script>
+<script>
+/* mobile : assistant en panneau, zoom au pincement, ajustement à la rotation */
+(function(){
+const b=document.body,sc=document.getElementById('scroll');
+const setChat=o=>b.classList.toggle('chat-open',o);
+document.getElementById('chatfab').onclick=()=>setChat(true);
+document.getElementById('chx').onclick=()=>setChat(false);
+const ci=document.getElementById('ci'),fh=()=>{ci.style.height='auto';ci.style.height=Math.min(ci.scrollHeight,110)+'px'};
+ci.addEventListener('input',fh);
+document.getElementById('cs').addEventListener('click',()=>setTimeout(()=>{ci.style.height='auto'},50));
+ci.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey)setTimeout(()=>{ci.style.height='auto'},50)});
+
+window.flipTop=function(r,d,o){const vh=window.visualViewport?visualViewport.height:innerHeight;return r.bottom+o+d.offsetHeight>vh-4&&r.top-o-d.offsetHeight>4?r.top-o-d.offsetHeight:r.bottom+o};
+window.setTxt=function(on){b.classList.toggle('txt',on);try{localStorage.setItem('carbon.txt',on?'1':'0')}catch(e){}
+ if(on)setZ(100);else if(matchMedia('(max-width:760px)').matches)fit();else setZ(zoom);paginate()};
+document.getElementById('tmb').onclick=()=>setTxt(!b.classList.contains('txt'));
+/* barre d'outils au-dessus du clavier (mobile) */
+const vv=window.visualViewport,pgE=document.getElementById('page'),tl=document.getElementById('tools');
+const kbPos=()=>{if(!b.classList.contains('kb')||!vv)return;tl.style.bottom=Math.max(0,innerHeight-(vv.height+vv.offsetTop))+'px'};
+pgE.addEventListener('focus',()=>{if(matchMedia('(max-width:760px)').matches){b.classList.add('kb');kbPos()}});
+pgE.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==pgE){b.classList.remove('kb');tl.style.bottom=''}},200));
+if(vv){vv.addEventListener('resize',kbPos);vv.addEventListener('scroll',kbPos)}
+let lw=innerWidth;
+addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(matchMedia('(max-width:760px)').matches&&!b.classList.contains('txt'))fit()}});
+let d0=0,z0=100,pin=false;
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+sc.addEventListener('touchstart',e=>{if(e.touches.length===2){pin=true;d0=dist(e.touches);z0=zoom}},{passive:true});
+sc.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();setZ(Math.round(z0*dist(e.touches)/d0))}},{passive:false});
+sc.addEventListener('touchend',e=>{if(e.touches.length<2)pin=false},{passive:true});
+})();
 </script>
 </body>
 </html>
