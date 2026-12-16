@@ -5,7 +5,7 @@
 <title>Untitled Document</title>
 <meta name="claude:search" content="Éditeur de documents en ligne façon Word ou Google Docs : feuille A4 paginée ligne par ligne, titre du document dans la barre du haut, menus FILE, EDIT, VIEW, INSERT, FORMAT, TOOLS, TABLE, barre d’outils centrée au-dessus de la feuille, zoom, sauvegarde automatique, et chat IA Groq intégré sur le côté, capable de mettre en forme et de modifier le document avec des outils (gras, couleurs, polices, tableaux).">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#e9edf1;--bar:#fff;--ink:#2d3440;--mut:#6b7482;--blue:#2f6fe4;--btn:#2d3440;--hov:#eef2f8;--sb:#c5ccd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -62,7 +62,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 .zv{font-size:12px;font-weight:600;min-width:46px;height:28px;border-radius:3px;color:var(--ink)}.zv:hover{background:var(--hov)}
 #scroll{flex:1;overflow:auto;padding:0 16px 60px}
 #wrap{margin:0 auto;position:relative}
-#page{position:relative;transform-origin:0 0;width:794px;min-height:1123px;padding:96px;background:linear-gradient(#dfe3e9 0 1px,#fff 1px 1122px,#dfe3e9 1122px 1123px,var(--bg) 1123px 1147px) 0 0/100% 1147px repeat-y;color:#222;outline:0;font:11pt/1.4 'Plus Jakarta Sans',Arial,sans-serif;word-wrap:break-word}
+#page{position:relative;transform-origin:0 0;width:794px;min-height:1123px;padding:96px;background:linear-gradient(#dfe3e9 0 1px,#fff 1px 1122px,#dfe3e9 1122px 1123px,var(--bg) 1123px 1147px) 0 0/100% 1147px repeat-y;color:#222;outline:0;font:11pt/1.4 'Inter',Arial,sans-serif;word-wrap:break-word}
 #page p{margin:0 0 8px}#page table{border-collapse:collapse;margin:8px 0}#page td,#page th{border:1px solid #bbb;padding:6px 10px;min-width:60px}
 #page h1{font-size:22pt;margin:0 0 8px}#page h2{font-size:16pt;margin:0 0 8px}#page h3{font-size:13pt;margin:0 0 8px}
 #page img{max-width:100%}#page hr.brk{border:0;border-top:1px dashed #c8ced6;margin:0;height:0}
@@ -86,7 +86,7 @@ button.ic:hover{background:var(--hov)}.ic svg{width:17px;height:17px}
 #cl{flex:1;overflow:auto;padding:10px}
 .m{padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
 .m.u{background:var(--btn);color:#fff;margin-left:auto;max-width:88%;width:fit-content}.m.a{background:transparent;padding-left:2px}.m.s{color:var(--mut);font-size:12px}
-#selbar{position:fixed;z-index:60;display:none;gap:2px;background:var(--bar);border:1px solid var(--sb);border-radius:8px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#selbar{position:fixed;z-index:60;display:none;gap:2px;background:var(--bar);border:1px solid var(--sb);border-radius:8px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.18);flex-wrap:wrap;max-width:calc(100vw - 16px)}
 #selbar button{border:0;background:none;border-radius:6px;padding:4px 8px;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap}
 #selbar button:hover{background:var(--hov)}
 .kmath{cursor:pointer}.kmath .katex{font-size:1.05em}
@@ -170,7 +170,7 @@ mark.cmt:hover{outline:1px solid #d4b106}
 @media print{body{display:block;overflow:visible;background:#fff}#top,#tools,#docbar,#chat{display:none}#main,#col,#scroll{display:block;overflow:visible;padding:0}#wrap{width:auto!important;height:auto!important}#page{transform:none!important}}
 /* mode texte (sans pagination A4) */
 body.txt #wrap,body.txt #docbar{width:100%!important;max-width:760px;height:auto!important;margin-left:auto;margin-right:auto}
-body.txt #page{width:100%!important;min-height:50vh!important;padding:20px 18px 60px;transform:none!important;background:#fff;font-size:16px;line-height:1.55}
+body.txt #page{width:100%!important;min-height:50vh!important;padding:20px 18px 60px;transform:none!important;background:#fff;font-size:16px;line-height:1.55;font-family:'Inter',Arial,sans-serif}
 body.txt .hf,body.txt #zmn,body.txt #zv,body.txt #zp{display:none}
 body.txt #tmb{background:#dbe7fb;color:var(--blue)}
 @media(max-width:760px){
@@ -196,13 +196,18 @@ body.kb #chatfab{display:none}
       <div class="g"><button class="b" id="pnt" data-i="paint" aria-label="Pinceau de format"></button></div>
       <div class="g"><button class="b" id="cse" aria-label="Changer la casse" style="font-size:12px;font-weight:700">Aa</button><button class="b" id="emo" aria-label="Emojis et symboles"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5s1.2 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/></svg></button></div>
       <div class="g"><button class="b" id="mth" title="Formule mathématique (LaTeX) — double-clic pour modifier" style="font-family:Georgia,serif;font-style:italic;font-weight:700">Σ</button></div>
-      <div class="g"><button class="sel" id="fnt"><span id="fv">Plus Jakarta Sans</span><span data-i="dn"></span></button></div>
+      <div class="g"><button class="sel" id="fnt"><span id="fv">Inter</span><span data-i="dn"></span></button></div>
       <div class="g"><button class="sel" id="siz"><span id="sv">11pt</span></button><div class="ud"><button id="su" data-i="up" aria-label="Plus grand"></button><button id="sd" data-i="dn" aria-label="Plus petit"></button></div></div>
       <div class="g"><button class="b" data-c="bold" data-i="bold" aria-label="Gras"></button><button class="b" data-c="italic" data-i="italic" aria-label="Italique"></button><button class="b" data-c="underline" data-i="underline" aria-label="Souligné"></button></div>
       <div class="g"><button class="b" id="cA" style="width:38px" aria-label="Couleur du texte"><span id="dot"></span><svg viewBox="0 0 24 24"><path d="M4 20L12 4l8 16"/><path d="M7.5 14h9"/></svg></button><button class="b" id="cB" style="width:18px" data-i="dn" aria-label="Palette"></button></div><div class="g"><button class="b" id="hl" aria-label="Surligner"><svg viewBox="0 0 24 24"><path d="M15 3l6 6-9 9H7l-2-2z"/><path d="M13 5l6 6"/><path d="M4 21h16"/></svg></button><button class="b" id="hld" style="width:18px" data-i="dn" aria-label="Couleurs du marqueur"></button></div>
       <div class="g"><button class="b" data-c="justifyFull" data-i="jf" aria-label="Justifier"></button><button class="b" data-c="justifyLeft" data-i="jl" aria-label="Aligner à gauche"></button><button class="b" data-c="justifyCenter" data-i="jc" aria-label="Centrer"></button><button class="b" data-c="justifyRight" data-i="jr" aria-label="Aligner à droite"></button></div>
       <div class="g"><button class="b" id="lsp" data-i="ls" style="width:34px" aria-label="Interligne"></button><button class="b" id="lsd" style="width:18px" data-i="dn" aria-label="Choisir l’interligne"></button></div>
       <div class="g"><button class="b" data-c="insertUnorderedList" data-i="ul" aria-label="Liste à puces"></button><button class="b" data-c="insertOrderedList" data-i="ol" aria-label="Liste numérotée"></button></div>
+      <div class="g">
+        <button class="b" id="insImg" aria-label="Insérer une image" title="Image"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+        <button class="b" id="insUrl" aria-label="Image depuis une URL" title="Image URL"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+        <button class="b" id="insTbl" aria-label="Insérer un tableau" title="Tableau"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
+      </div>
       <div class="g"><button class="b" data-c="outdent" data-i="out" aria-label="Diminuer le retrait"></button><button class="b" data-c="indent" data-i="ind" aria-label="Augmenter le retrait"></button></div>
       <div class="g"><button class="b" data-c="removeFormat" data-i="clr" aria-label="Effacer le format"></button></div>
     </div>
@@ -234,7 +239,7 @@ body.kb #chatfab{display:none}
 const I={
 undo:'<path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/>',
 redo:'<path d="m15 15 6-6m0 0-6-6m6 6H9a6 6 0 0 0 0 12h3"/>',
-print:'<path d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z"/>',
+print:'<path d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c-.621-.504-1.125-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z"/>',
 paint:'<path d="M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-2.245c0-.399-.078-.78-.22-1.128Zm0 0a15.998 15.998 0 0 0 3.388-1.62m-5.043-.025a15.994 15.994 0 0 1 1.622-3.395m3.42 3.42a15.995 15.995 0 0 0 4.764-4.648l3.876-5.814a1.151 1.151 0 0 0-1.597-1.597L14.146 6.32a15.996 15.996 0 0 0-4.649 4.763m3.42 3.42a6.776 6.776 0 0 0-3.42-3.42"/>',
 bold:'<path d="M6.75 3.744h-.753v8.25h7.125a4.125 4.125 0 0 0 0-8.25H6.75Zm0 0v.38m0 16.122h6.747a4.5 4.5 0 0 0 0-9.001h-7.5v9h.753Zm0 0v-.37m0-15.751h6a3.75 3.75 0 1 1 0 7.5h-6m0-7.5v7.5m0 0v8.25m0-8.25h6.375a4.125 4.125 0 0 1 0 8.25H6.75m.747-15.38h4.875a3.375 3.375 0 0 1 0 6.75H7.497v-6.75Zm0 7.5h5.25a3.75 3.75 0 0 1 0 7.5h-5.25v-7.5Z"/>',
 italic:'<path d="M5.248 20.246H9.05m0 0h3.696m-3.696 0 5.893-16.502m0 0h-3.697m3.697 0h3.803"/>',
@@ -283,11 +288,14 @@ function undo(){clearTimeout(st);commit();if(!U.length)return;R.push(cur);cur=U.
 function redo(){if(!R.length)return;U.push(cur);cur=R.pop();restore()}
 function ex(c,v){commit();ed.focus();document.execCommand(c,false,v);state();sync()}
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;c==='undo'?undo():c==='redo'?redo():ex(c)});
+$('#insImg').onclick=()=>$('#fi').click();
+$('#insUrl').onclick=()=>{const u=prompt('URL de l’image :');if(u&&/^https?:/.test(u))ex('insertHTML','<p><img src="'+esc(u)+'" alt="" style="max-width:100%"></p>');else if(u)toast('URL invalide')};
+$('#insTbl').onclick=()=>tbl(3,3)();
 /* pagination A4 ligne par ligne */
 const PH=1123,GP=24,MG=96,PS=PH+GP;let comp=false;
 function clearPg(){ed.querySelectorAll('.pgap').forEach(s=>{const p=s.parentNode;s.remove();p.normalize()});ed.querySelectorAll('[data-pg]').forEach(b=>{b.style.marginTop='';b.removeAttribute('data-pg')})}
 function push(b,target){const t0=b.offsetTop;b.dataset.pg=1;const m0=parseFloat(getComputedStyle(b).marginTop)||0;b.style.marginTop=(m0+target-t0)+'px';const e=b.offsetTop-target;if(e)b.style.marginTop=(m0+target-t0-e)+'px'}
-const splittable=b=>/^(P|H[1-6]|BLOCKQUOTE|DIV)$/.test(b.tagName)&&!b.querySelector('table,ul,ol,img');
+const splittable=b=>/^(P|H[1-6]|BLOCKQUOTE|DIV)$/.test(b.tagName)&&!b.querySelector('table,ul,ol,img,svg');
 function splitAt(b,lim,target){
  const er=ed.getBoundingClientRect(),sc=er.width/ed.offsetWidth||1,tn=[],cum=[];let tot=0;
  const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);
@@ -338,8 +346,8 @@ function openDD(anchor,items,html){closeDD();const d=document.createElement('div
  document.body.appendChild(d);const r=anchor.getBoundingClientRect();d.style.top=flipTop(r,d,4)+'px';d.style.left=Math.max(4,Math.min(r.left,innerWidth-d.offsetWidth-4))+'px';dd=d;anchor.classList.add('o')}
 document.addEventListener('mousedown',e=>{if(dd&&!dd.contains(e.target)&&!e.target.closest('[data-m],#fnt,#cB,#hl,#hld,#lsd,#bell'))closeDD()});
 /* font + taille */
-const GFONTS=["Roboto","Open Sans","Google Sans","Inter","Montserrat","Poppins","Lato","Arimo","Roboto Condensed","Oswald","DM Sans","Nunito","Raleway","Nunito Sans","Manrope","Rubik","Outfit","Plus Jakarta Sans","Kanit","Ubuntu","Archivo","Work Sans","Figtree","Bebas Neue","Archivo Black","Quicksand","IBM Plex Sans","Barlow","Jost","Mulish","Prompt","PT Sans","Saira","Source Sans 3","Space Grotesk","Share Tech","Smooch Sans","Google Sans Flex","Fira Sans","Barlow Condensed","Titillium Web","Karla","Inter Tight","Anton","Schibsted Grotesk","Heebo","Bricolage Grotesque","Roboto Flex","Fjalla One","Libre Franklin","Public Sans","Geist","Sora","Josefin Sans","Assistant","Cairo","Urbanist","Instrument Sans","Lexend","Dosis","Merriweather Sans","Hind Siliguri","Fredoka","Cabin","Nanum Gothic","M PLUS Rounded 1c","Red Hat Display","Onest","Rajdhani","Barlow Semi Condensed","Exo 2","Mukta","Hind","Epilogue","Oxygen","Orbitron","Tajawal","Hanken Grotesk","Overpass","Teko","Ramabhadra","Chakra Petch","Anek Telugu","Zen Kaku Gothic New","Unbounded","PT Sans Narrow","IBM Plex Sans Arabic","Albert Sans","Be Vietnam Pro","Maven Pro","Questrial","Abel","M PLUS 1p","Lexend Deca","Archivo Narrow","Almarai","Asap","Varela Round","League Spartan","Geologica","ABeeZee","Play","Zen Maru Gothic","Exo","Syne","Saira Condensed","Red Hat Text","Atkinson Hyperlegible","Sarabun","LINE Seed JP","Alegreya Sans","News Cycle","Asap Condensed","Rethink Sans","Alata","Sofia Sans","Hammersmith One","Fira Sans Condensed","Golos Text","Montserrat Alternates","Readex Pro","Catamaran","Tenor Sans","Chivo","Gothic A1","Alexandria","Lexend Giga","Hind Madurai","Russo One","IBM Plex Sans Condensed","Signika","Encode Sans","Khand","Acme","Rubik Mono One","Yanone Kaffeesatz","Cantarell","Commissioner","Antonio","Arsenal","Advent Pro","Kumbh Sans","Yantramanav","Quantico","Viga","League Gothic","Philosopher","TikTok Sans","BIZ UDPGothic","Host Grotesk","Changa","Alumni Sans","Vazirmatn","Paytone One","Gruppo","Francois One","IBM Plex Sans Thai","Black Han Sans","Sen","Didact Gothic","Jua","Sawarabi Gothic","Bai Jamjuree","PT Sans Caption","Radio Canada","Quattrocento Sans","Sofia Sans Condensed","Encode Sans Condensed","Andika","Istok Web","Playfair Display","Roboto Slab","Merriweather","Lora","Cormorant Garamond","PT Serif","Libre Baskerville","Instrument Serif","Fraunces","EB Garamond","DM Serif Display","Newsreader","Bitter","Source Serif 4","Cinzel","Bodoni Moda","Faustina","Crimson Text","Arvo","Domine","Slabo 27px","Marcellus","Cormorant","Frank Ruhl Libre","Spectral","Zilla Slab","IBM Plex Serif","Sanchez","Nanum Myeongjo","Amiri","Playfair","Roboto Serif","Crimson Pro","Andada Pro","Shippori Mincho","Literata","Baskervville","Prata","Bree Serif","Vollkorn","DM Serif Text","Cardo","Libre Caslon Text","Alegreya","Crete Round","Tinos","Aleo","Zen Old Mincho","Sawarabi Mincho","STIX Two Text","Old Standard TT","Noticia Text","Gelasio","Gilda Display","Quattrocento","Unna","Antic Slab","Martel","Playfair Display SC","Rokkitt","Josefin Slab","Abhaya Libre","Neuton","Sorts Mill Goudy","Cormorant Infant","Shippori Mincho B1","Eczar","Libre Bodoni","GFS Didot","Volkhov","Lusitana","Gloock","Vidaloka","Besley","Arapey","Petrona","Young Serif","Tiro Devanagari Hindi","Alice","Ultra","Bevan","Libre Caslon Display","Gowun Batang","Mate","Kaisei Decol","Taviraj","Lateef","Adamina","Castoro","Aref Ruqaa","Trirong","Ovo","Platypi","Rufina","IM Fell English","Suez One","Antic Didone","Marcellus SC","Kreon","Kiwi Maru","Inria Serif","Pridi","Graduate","Bellefair","Karma","Tiro Bangla","Cormorant SC","Oranienbaum","Kameron","Yuji Mai","Rozha One","Hepta Slab","Radley","Cantata One","Lustria","PT Serif Caption","Yrsa","Brygada 1918","Ibarra Real Nova","BIZ UDPMincho","Roboto Mono","JetBrains Mono","Inconsolata","IBM Plex Mono","Source Code Pro","Geist Mono","DM Mono","Space Mono","Google Sans Code","Courier Prime","Fira Code","Share Tech Mono","VT323","PT Mono","Ubuntu Mono","Fira Mono","Anonymous Pro","Cousine","Martian Mono","Overpass Mono","Spline Sans Mono","Cutive Mono","Azeret Mono","Fragment Mono","Chivo Mono","Sometype Mono","Red Hat Mono","B612 Mono","Oxygen Mono","Monofett","Zeyada","Dancing Script","Caveat","Pacifico","Satisfy","Great Vibes","Shadows Into Light","Permanent Marker","Patrick Hand","Kalam","Indie Flower","Yellowtail","Delius","Nanum Gothic Coding","Comic Neue","Amatic SC","Allura","Kaushan Script","Pinyon Script","Courgette","Sacramento","Tangerine","Architects Daughter","Homemade Apple","Gloria Hallelujah","Alex Brush","Nanum Pen Script","Reenie Beanie","Cookie","Merienda","Mrs Saint Delafield","Nothing You Could Do","Handlee","Parisienne","Rock Salt","Gochi Hand","Mr Dafoe","Caveat Brush","Amita","Ms Madi","Black Ops One","Lobster Two","Changa One","Alfa Slab One","Bungee","Baloo 2","Lobster","Comfortaa","Gravitas One","Lilita One","Abril Fatface","Oleo Script","Titan One","Luckiest Guy","Press Start 2P","Righteous","Bangers","Special Elite","Dela Gothic One","Rowdies","Patua One","Fugaz One","Creepster","Libre Barcode 39","Poiret One","Oxanium","Passion One","Gabarito","Playball","Rammetto One","Audiowide","Chelsea Market","Cinzel Decorative","Yeseva One","Forum","Goldman","Staatliches","Concert One","Averia Serif Libre","Pixelify Sans"];
-const fonts=["Plus Jakarta Sans","Arial","Georgia","Times New Roman","Courier New","Verdana","Trebuchet MS","Comic Sans MS"].concat(GFONTS);
+const GFONTS=["Inter","Roboto","Open Sans","Google Sans","Montserrat","Poppins","Lato","Arimo","Roboto Condensed","Oswald","DM Sans","Nunito","Raleway","Nunito Sans","Manrope","Rubik","Outfit","Plus Jakarta Sans","Kanit","Ubuntu","Archivo","Work Sans","Figtree","Bebas Neue","Archivo Black","Quicksand","IBM Plex Sans","Barlow","Jost","Mulish","Prompt","PT Sans","Saira","Source Sans 3","Space Grotesk","Share Tech","Smooch Sans","Google Sans Flex","Fira Sans","Barlow Condensed","Titillium Web","Karla","Inter Tight","Anton","Schibsted Grotesk","Heebo","Bricolage Grotesque","Roboto Flex","Fjalla One","Libre Franklin","Public Sans","Geist","Sora","Josefin Sans","Assistant","Cairo","Urbanist","Instrument Sans","Lexend","Dosis","Merriweather Sans","Hind Siliguri","Fredoka","Cabin","Nanum Gothic","M PLUS Rounded 1c","Red Hat Display","Onest","Rajdhani","Barlow Semi Condensed","Exo 2","Mukta","Hind","Epilogue","Oxygen","Orbitron","Tajawal","Hanken Grotesk","Overpass","Teko","Ramabhadra","Chakra Petch","Anek Telugu","Zen Kaku Gothic New","Unbounded","PT Sans Narrow","IBM Plex Sans Arabic","Albert Sans","Be Vietnam Pro","Maven Pro","Questrial","Abel","M PLUS 1p","Lexend Deca","Archivo Narrow","Almarai","Asap","Varela Round","League Spartan","Geologica","ABeeZee","Play","Zen Maru Gothic","Exo","Syne","Saira Condensed","Red Hat Text","Atkinson Hyperlegible","Sarabun","LINE Seed JP","Alegreya Sans","News Cycle","Asap Condensed","Rethink Sans","Alata","Sofia Sans","Hammersmith One","Fira Sans Condensed","Golos Text","Montserrat Alternates","Readex Pro","Catamaran","Tenor Sans","Chivo","Gothic A1","Alexandria","Lexend Giga","Hind Madurai","Russo One","IBM Plex Sans Condensed","Signika","Encode Sans","Khand","Acme","Rubik Mono One","Yanone Kaffeesatz","Cantarell","Commissioner","Antonio","Arsenal","Advent Pro","Kumbh Sans","Yantramanav","Quantico","Viga","League Gothic","Philosopher","TikTok Sans","BIZ UDPGothic","Host Grotesk","Changa","Alumni Sans","Vazirmatn","Paytone One","Gruppo","Francois One","IBM Plex Sans Thai","Black Han Sans","Sen","Didact Gothic","Jua","Sawarabi Gothic","Bai Jamjuree","PT Sans Caption","Radio Canada","Quattrocento Sans","Sofia Sans Condensed","Encode Sans Condensed","Andika","Istok Web","Playfair Display","Roboto Slab","Merriweather","Lora","Cormorant Garamond","PT Serif","Libre Baskerville","Instrument Serif","Fraunces","EB Garamond","DM Serif Display","Newsreader","Bitter","Source Serif 4","Cinzel","Bodoni Moda","Faustina","Crimson Text","Arvo","Domine","Slabo 27px","Marcellus","Cormorant","Frank Ruhl Libre","Spectral","Zilla Slab","IBM Plex Serif","Sanchez","Nanum Myeongjo","Amiri","Playfair","Roboto Serif","Crimson Pro","Andada Pro","Shippori Mincho","Literata","Baskervville","Prata","Bree Serif","Vollkorn","DM Serif Text","Cardo","Libre Caslon Text","Alegreya","Crete Round","Tinos","Aleo","Zen Old Mincho","Sawarabi Mincho","STIX Two Text","Old Standard TT","Noticia Text","Gelasio","Gilda Display","Quattrocento","Unna","Antic Slab","Martel","Playfair Display SC","Rokkitt","Josefin Slab","Abhaya Libre","Neuton","Sorts Mill Goudy","Cormorant Infant","Shippori Mincho B1","Eczar","Libre Bodoni","GFS Didot","Volkhov","Lusitana","Gloock","Vidaloka","Besley","Arapey","Petrona","Young Serif","Tiro Devanagari Hindi","Alice","Ultra","Bevan","Libre Caslon Display","Gowun Batang","Mate","Kaisei Decol","Taviraj","Lateef","Adamina","Castoro","Aref Ruqaa","Trirong","Ovo","Platypi","Rufina","IM Fell English","Suez One","Antic Didone","Marcellus SC","Kreon","Kiwi Maru","Inria Serif","Pridi","Graduate","Bellefair","Karma","Tiro Bangla","Cormorant SC","Oranienbaum","Kameron","Yuji Mai","Rozha One","Hepta Slab","Radley","Cantata One","Lustria","PT Serif Caption","Yrsa","Brygada 1918","Ibarra Real Nova","BIZ UDPMincho","Roboto Mono","JetBrains Mono","Inconsolata","IBM Plex Mono","Source Code Pro","Geist Mono","DM Mono","Space Mono","Google Sans Code","Courier Prime","Fira Code","Share Tech Mono","VT323","PT Mono","Ubuntu Mono","Fira Mono","Anonymous Pro","Cousine","Martian Mono","Overpass Mono","Spline Sans Mono","Cutive Mono","Azeret Mono","Fragment Mono","Chivo Mono","Sometype Mono","Red Hat Mono","B612 Mono","Oxygen Mono","Monofett","Zeyada","Dancing Script","Caveat","Pacifico","Satisfy","Great Vibes","Shadows Into Light","Permanent Marker","Patrick Hand","Kalam","Indie Flower","Yellowtail","Delius","Nanum Gothic Coding","Comic Neue","Amatic SC","Allura","Kaushan Script","Pinyon Script","Courgette","Sacramento","Tangerine","Architects Daughter","Homemade Apple","Gloria Hallelujah","Alex Brush","Nanum Pen Script","Reenie Beanie","Cookie","Merienda","Mrs Saint Delafield","Nothing You Could Do","Handlee","Parisienne","Rock Salt","Gochi Hand","Mr Dafoe","Caveat Brush","Amita","Ms Madi","Black Ops One","Lobster Two","Changa One","Alfa Slab One","Bungee","Baloo 2","Lobster","Comfortaa","Gravitas One","Lilita One","Abril Fatface","Oleo Script","Titan One","Luckiest Guy","Press Start 2P","Righteous","Bangers","Special Elite","Dela Gothic One","Rowdies","Patua One","Fugaz One","Creepster","Libre Barcode 39","Poiret One","Oxanium","Passion One","Gabarito","Playball","Rammetto One","Audiowide","Chelsea Market","Cinzel Decorative","Yeseva One","Forum","Goldman","Staatliches","Concert One","Averia Serif Libre","Pixelify Sans"];
+const fonts=["Inter","Plus Jakarta Sans","Arial","Georgia","Times New Roman","Courier New","Verdana","Trebuchet MS","Comic Sans MS"].concat(GFONTS.filter(f=>f!=="Inter"&&f!=="Plus Jakarta Sans"));
 let gfLoaded=false;
 function loadGF(){if(gfLoaded)return;gfLoaded=true;for(let i=0;i<GFONTS.length;i+=50){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?"+GFONTS.slice(i,i+50).map(f=>"family="+f.replace(/ /g,"+")+"&display=swap").join("&");document.head.appendChild(l)}}
 if(document.readyState==="complete")loadGF();else addEventListener("load",loadGF);
@@ -370,7 +378,37 @@ function applyFont(f){
  }
  s.removeAllRanges();setSel(off);state();sync();
 }
-$('#fnt').onclick=e=>openDD(e.currentTarget,fonts.map(f=>[f,()=>{applyFont(f);$('#fv').textContent=f}]));
+$('#fnt').onclick=e=>{
+ const anchor=e.currentTarget;
+ closeDD();
+ const d=document.createElement('div');d.className='dd';d.style.minWidth='220px';
+ const search=document.createElement('input');
+ search.type='text';search.placeholder='Rechercher une police…';search.style.cssText='width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--hov);padding:8px 12px;background:transparent;color:var(--ink);outline:0;font-size:13px';
+ d.appendChild(search);
+ const list=document.createElement('div');list.style.maxHeight='280px';list.style.overflow='auto';
+ d.appendChild(list);
+ function render(q){
+  list.innerHTML='';
+  const qq=(q||'').toLowerCase();
+  fonts.filter(f=>!qq||f.toLowerCase().includes(qq)).slice(0,80).forEach(f=>{
+   const b=document.createElement('button');
+   b.textContent=f;b.style.fontFamily="'"+f+"',sans-serif";
+   b.onmousedown=e=>e.preventDefault();
+   b.onclick=()=>{applyFont(f);$('#fv').textContent=f;closeDD()};
+   list.appendChild(b);
+  });
+  if(!list.children.length){const em=document.createElement('div');em.style.cssText='padding:10px 14px;color:var(--mut);font-size:12px';em.textContent='Aucune police';list.appendChild(em)}
+ }
+ render('');
+ search.oninput=()=>render(search.value);
+ search.onkeydown=e=>{if(e.key==='Enter'&&list.firstChild&&list.firstChild.tagName==='BUTTON'){list.firstChild.click()}};
+ document.body.appendChild(d);
+ const r=anchor.getBoundingClientRect();
+ d.style.top=flipTop(r,d,4)+'px';
+ d.style.left=Math.max(4,Math.min(r.left,innerWidth-d.offsetWidth-4))+'px';
+ dd=d;anchor.classList.add('o');
+ setTimeout(()=>search.focus(),30);
+};
 let size=11;
 function setSize(n){size=Math.max(6,Math.min(72,n));$('#sv').textContent=size+'pt';const s=getSelection();
  if(!s.rangeCount||s.isCollapsed||!ed.contains(s.anchorNode)){commit();ed.style.fontSize=size+'pt';sync();return}
@@ -642,11 +680,6 @@ async function importFile(kind){
      lastY=item.transform[5];
     });
     if(line.trim())pageHtml+='<p>'+esc(line.trim())+'</p>';
-    // Images de la page
-    try{
-     const ops=await page.getOperatorList();
-     // Extraction basique d’images si présentes (simplifiée)
-    }catch(e){}
     parts.push(pageHtml);
    }
    html=parts.join('<hr class="brk">')||'<p>Aucun texte extrait du PDF.</p>';
@@ -665,7 +698,7 @@ async function importJson(){const f=await pickFile('.json');if(!f)return;
  }catch(e){toast('Fichier .carbon.json invalide')}}
 /* exports */
 function exportJson(){const d={app:'carbon',v:1,t:$('#ttl').value,ts:Date.now(),html:cleanHTML()};dl(fname()+'.carbon.json',new Blob([JSON.stringify(d)],{type:'application/json'}));toast('Document exporté (.carbon.json)')}
-function exportDocWord(){const t=esc($('#ttl').value||'Document');const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+t+'</title></head><body>'+cleanHTML()+'</body></html>';dl(fname()+'.doc',new Blob(['﻿'+h],{type:'application/msword'}));toast('Export Word téléchargé')}
+function exportDocWord(){const t=esc($('#ttl').value||'Document');const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+t+'</title></head><body>'+cleanHTML()+'</body></html>';dl(fname()+'.doc',new Blob(['\ufeff'+h],{type:'application/msword'}));toast('Export Word téléchargé')}
 function html2md(node){let out='';
  node.childNodes.forEach(n=>{
   if(n.nodeType===3){out+=n.data.replace(/\s+/g,' ');return}
@@ -886,7 +919,7 @@ const TOOLS=[
  TF('save_version','Crée un instantané (version) du document.',{}),
  TF('list_versions','Liste les versions enregistrées (index · date).',{}),
  TF('restore_version','Restaure une version par son index (0 = plus récente).',{index:{type:'integer'}},['index'])];
-const OKT=/^(p|h1|h2|h3|h4|b|strong|i|em|u|s|strike|sub|sup|span|br|hr|ul|ol|li|table|tbody|thead|tr|td|th|blockquote|div|mark|img|svg|path|circle|rect|line|polyline|polygon|g|text|audio|source)$/,SPR=/^(color|background-color|font-size|font-family|font-weight|font-style|text-decoration|text-align|line-height|margin-left|text-indent|width|height)$/;
+const OKT=/^(p|h1|h2|h3|h4|b|strong|i|em|u|s|strike|sub|sup|span|br|hr|ul|ol|li|table|tbody|thead|tr|td|th|blockquote|div|mark|img|svg|path|circle|rect|line|polyline|polygon|g|text|audio|source)$/,SPR=/^(color|background-color|font-size|font-family|font-weight|font-style|text-decoration|text-align|line-height|margin|margin-left|text-indent|width|height|max-width|display)$/;
 function cleanHtml(h){
  const d=new DOMParser().parseFromString(h,'text/html');
  const w=n=>{if(n.nodeType===3)return n.data.replace(/&/g,'&amp;').replace(/</g,'&lt;');if(n.nodeType!==1)return'';
@@ -909,6 +942,11 @@ function cleanHtml(h){
   let attrs='';
   if(t==='svg'){
    ['viewBox','width','height','xmlns'].forEach(a=>{const v=n.getAttribute(a);if(v&&!/[<>"]/.test(v))attrs+=' '+a+'="'+v.replace(/"/g,'"')+'"'});
+  }
+  if(/^(rect|text|path|circle|line|polyline|polygon|g)$/.test(t)){
+   ['x','y','x1','y1','x2','y2','width','height','rx','ry','cx','cy','r','d','points','fill','fill-opacity','stroke','stroke-width','stroke-linejoin','stroke-linecap','font-size','font-weight','font-family','text-anchor','transform'].forEach(a=>{
+    const v=n.getAttribute(a);if(v!==null&&!/[<>"]/.test(v))attrs+=' '+a+'="'+v.replace(/"/g,'"')+'"';
+   });
   }
   if(t==='audio'){
    const src=n.getAttribute('src')||'';if(/^(https?:|data:audio\/)/.test(src))attrs+=' src="'+src.replace(/"/g,'"')+'"';
@@ -1139,7 +1177,10 @@ document.addEventListener('selectionchange',()=>{if(qBusy)return;const b=$('#sel
  const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount){b.style.display='none';return}
  const r=s.getRangeAt(0);if(!ed.contains(r.commonAncestorContainer)){b.style.display='none';return}
  qRange=r.cloneRange();const rc=r.getBoundingClientRect();
- b.style.display='flex';b.style.left=Math.max(8,Math.min(rc.left,innerWidth-360))+'px';b.style.top=Math.max(8,rc.top-38)+'px'});
+ b.style.display='flex';
+ const bw=b.offsetWidth||360,bh=b.offsetHeight||36;
+ b.style.left=Math.max(8,Math.min(rc.left,innerWidth-bw-8))+'px';
+ b.style.top=Math.max(8,rc.top-bh-28)+'px'});
 addEventListener('scroll',()=>{const b=$('#selbar');if(b)b.style.display='none'},true);
 async function aiQuick(label,pr){if(qBusy)return;if(!CLOUD.user){authModal();return}
  if(!gkey||!gm.value){toast('Configurez la clé et le modèle de l’IA dans le chat');return}
