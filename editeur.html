@@ -214,7 +214,7 @@ body.kb #chatfab{display:none}
     <div id="ch"><input id="gm" list="gml" placeholder="Modèle (liste ou saisi à la main)" autocomplete="off"><datalist id="gml"></datalist><button class="t" id="cx" title="Effacer la discussion"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button><button class="t" id="kb">Clé</button></div>
     <div id="ck"><input id="gk" type="password" placeholder="Clé API" autocomplete="off"><button class="t" id="go">OK</button><button class="lk" id="gadv">API personnalisée</button><div id="gadv2" style="display:none"><input id="gu" type="url" placeholder="URL de l’API" autocomplete="off"><div id="gchips"><button class="chip" data-u="">Groq</button><button class="chip" data-u="https://apinex.bond/v1">Apinex</button><button class="chip" data-u="https://zenmux.ai/api/v1">Zenmux</button></div></div></div>
     <div id="cl"></div>
-    <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cr"><button class="t" id="cattach" title="Importer image ou audio" style="background:transparent;color:var(--mut);border:1px solid var(--hov);padding:6px 8px;font-size:18px;font-weight:600">+</button><textarea id="ci" rows="1" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
+    <div id="cf"><label><input type="checkbox" id="inc" checked> Inclure le document</label><div id="cpreviews" style="display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 6px"></div><div id="cr"><button class="t" id="cattach" title="Importer image ou audio" style="background:transparent;color:var(--mut);border:1px solid var(--hov);padding:6px 8px;font-size:18px;font-weight:600">+</button><textarea id="ci" rows="1" placeholder="Écrire un message…"></textarea><button class="t" id="cs" aria-label="Envoyer" data-i="send"></button></div></div>
     <div id="chatlock" style="position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff;text-align:center;padding:20px;cursor:pointer">
       <div style="font-weight:600;font-size:15px">Connectez-vous pour utiliser l’assistant IA</div>
       <div style="font-size:12.5px;opacity:.85;max-width:220px">Vos documents et conversations seront sauvegardés dans le cloud</div>
@@ -717,7 +717,7 @@ async function openDoc(){
 }
 openDoc().then(()=>{fit();paginate();cur=snap();loadChatHist();renderMath();aiAuto();if(document.fonts)document.fonts.ready.then(paginate)}).catch(e=>{});
 /* chat Groq */
-const GU=()=>(lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1').replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,''),gm=$('#gm');let gkey='',hist=[],busy=false;
+const GU=()=>(lsGet('carbon.apiurl')||'https://api.groq.com/openai/v1').replace(/\/+$/,'').replace(/\/(chat\/completions|completions|models|embeddings)$/,''),gm=$('#gm');let gkey='',hist=[],busy=false,pending=[];
 try{gkey=localStorage.getItem('groqKey')||''}catch(e){}
 $('#gk').value=gkey;$('#gu').value=lsGet('carbon.apiurl')||'';if(lsGet('carbon.apiurl'))$('#gadv2').style.display='flex';$('#ck').style.display=gkey?'none':'flex';if(!gm.value){const lm=lsGet('groqModel');if(lm)gm.value=lm}
 function cmsg(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('#cl').appendChild(d);$('#cl').scrollTop=1e9;return d}
@@ -737,7 +737,23 @@ const chatKey=()=>'carbon.chat.'+(DOCID||'x');
 function saveChat(){try{lsSet(chatKey(),JSON.stringify(hist.filter(m=>m.role==='user'||(m.role==='assistant'&&m.content)).slice(-60)))}catch(e){}}
 function loadChatHist(){try{hist=JSON.parse(lsGet(chatKey())||'[]')||[]}catch(e){hist=[]}
  if(hist.length){cmsg('s','— Discussion restaurée —');
-  hist.forEach(m=>{if(m.role==='user')cmsg('u',m.content);else if(m.role==='assistant'&&m.content){const d=cmsg('a','');d.innerHTML=(window.marked&&marked.parse)?marked.parse(m.content):esc(m.content)}});kxLoad().then(()=>texMsg($('#cl')))}
+  hist.forEach(m=>{
+   if(m.role==='user'){
+    const d=document.createElement('div');d.className='m u';
+    if(Array.isArray(m.content)){
+     let h='';
+     m.content.forEach(p=>{
+      if(p.type==='image_url')h+='<img src="'+p.image_url.url+'" style="max-width:100%;border-radius:6px;display:block;margin-bottom:4px">';
+      else if(p.type==='text')h+='<div>'+esc(p.text)+'</div>';
+     });
+     d.innerHTML=h;
+    }else d.textContent=m.content;
+    $('#cl').appendChild(d);
+   }else if(m.role==='assistant'&&m.content){
+    const d=cmsg('a','');d.innerHTML=(window.marked&&marked.parse)?marked.parse(m.content):esc(m.content);
+   }
+  });
+  $('#cl').scrollTop=1e9;kxLoad().then(()=>texMsg($('#cl')))}
  else cmsg('s','Nouvelle discussion pour ce document.')}
 function clearChat(){hist=[];try{lsDel(chatKey())}catch(e){}$('#cl').innerHTML='';cmsg('s','Discussion effacée.')}
 $('#cx').onclick=clearChat;
@@ -864,12 +880,33 @@ function runTool(n,a){
   return'Erreur : outil inconnu'
  }catch(e){return'Erreur : '+e.message}}
 function insertTxt(t){placeCaret('end');ex('insertHTML',paras(t))}
-async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!CLOUD.user){authModal();return}if(!gm.value)return cmsg('s','Choisissez ou tapez un nom de modèle (clé d’abord).');
+async function send(){const t=$('#ci').value.trim();if((!t&&!pending.length)||busy)return;if(!CLOUD.user){authModal();return}if(!gm.value)return cmsg('s','Choisissez ou tapez un nom de modèle (clé d’abord).');
  try{await loadLib('https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js')}catch(e){}
- $('#ci').value='';cmsg('u',t);hist.push({role:'user',content:t});saveChat();busy=true;aiSel=null;
+ const atts=pending.slice();
+ pending=[];renderPreviews();updateSendReady();
+ $('#ci').value='';
+ // Affichage dans le chat
+ const bubble=document.createElement('div');bubble.className='m u';
+ let html='';
+ atts.forEach(p=>{
+  if(p.type.startsWith('image/'))html+='<img src="'+p.url+'" style="max-width:100%;border-radius:6px;display:block;margin-bottom:4px">';
+  else if(p.type.startsWith('audio/'))html+='<audio controls src="'+p.url+'" style="width:100%;margin-bottom:4px"></audio>';
+ });
+ if(t)html+='<div>'+esc(t)+'</div>';
+ bubble.innerHTML=html||esc(t);
+ $('#cl').appendChild(bubble);$('#cl').scrollTop=1e9;
+ // Contenu pour l’historique / l’API (multimodal si image)
+ const parts=[];
+ if(t)parts.push({type:'text',text:t});
+ atts.forEach(p=>{
+  if(p.type.startsWith('image/'))parts.push({type:'image_url',image_url:{url:p.url}});
+  else parts.push({type:'text',text:'[Fichier audio joint : '+p.name+']'});
+ });
+ const content=parts.length===1&&parts[0].type==='text'?parts[0].text:parts;
+ hist.push({role:'user',content});saveChat();busy=true;aiSel=null;
  try{
   for(let round=0;round<8;round++){
-   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…) avec align (left, center, right, justify) pour l’alignement ; ou select puis format (align_left, align_center, align_right, justify) sur un passage existant. Pour une formule mathématique, utilise insert_html avec <span class=\"kmath\" data-tex=\"FORMULE_LATEX\"></span> (LaTeX pur, sans $). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents. Pour les exercices scolaires : génère des exercices (maths, français, etc.) avec questions, réponses et suggestions de correction. Pour dessiner, utilise insert_html avec du SVG simple ( <svg viewBox="0 0 200 100"><path d="..." stroke="black" fill="none"/></svg> ). Pour placer une image du net, utilise insert_html avec <img src="https://url-valide" alt="description" style="max-width:100%">. Les utilisateurs peuvent aussi coller des URLs d’images.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
+   const sys='Tu es l’assistant d’un éditeur de documents (feuille A4). Tu modifies le document avec les outils : pour mettre en forme un passage existant, appelle select puis format (gras, italique, souligné, barré, couleur, surlignage, police, taille en pt, alignement, listes, titres, interligne, retrait). Pour ajouter du contenu, utilise insert_text ou insert_html (titres, tableaux, couleurs…) avec align (left, center, right, justify) pour l’alignement ; ou select puis format (align_left, align_center, align_right, justify) sur un passage existant. Pour une formule mathématique, utilise insert_html avec <span class=\"kmath\" data-tex=\"FORMULE_LATEX\"></span> (LaTeX pur, sans $). Agis directement avec les outils, puis confirme en une phrase en français. Tu peux aussi gérer le document et les fichiers : enregistrer, versions (sauvegarder/lister/restaurer), statistiques, export (Word, Markdown, PNG, JSON, impression/PDF), lien de partage, lister/ouvrir/créer/dupliquer/mettre à la corbeille des documents. Pour les exercices scolaires : génère des exercices (maths, français, etc.) avec questions, réponses et suggestions de correction. Pour dessiner, utilise insert_html avec du SVG simple ( <svg viewBox="0 0 200 100"><path d="..." stroke="black" fill="none"/></svg> ). Pour placer une image du net, utilise insert_html avec <img src="https://url-valide" alt="description" style="max-width:100%">. Les utilisateurs peuvent aussi coller des URLs d’images. L’utilisateur peut joindre des images dans le chat : analyse-les attentivement et utilise leur contenu pour répondre, générer des exercices, corriger ou modifier le document.'+($('#inc').checked?'\nDocument actuel (blocs numérotés) :\n'+docText():'')+curCtx();
    const out=cmsg('a','…');let acc='';const calls=[];
    const r=await fetch(GU()+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gkey},body:JSON.stringify({model:gm.value,stream:true,tools:TOOLS,tool_choice:'auto',messages:[{role:'system',content:sys},...hist]})});
    if(!r.ok){out.remove();const tx=await r.text();throw new Error(r.status+' '+(r.status===404?'Modèle invalide — vérifiez le nom exact (ex. meta/muse-ember-1.1). ':(/tool/i.test(tx)?'Ce modèle gère mal les outils d’édition : essayez un autre modèle. ':'')+tx.slice(0,140)))}
@@ -892,7 +929,7 @@ async function send(){const t=$('#ci').value.trim();if(!t||busy)return;if(!CLOUD
   }
  }catch(e){cmsg('s','Une erreur s’est produite, réessayez.')}
  busy=false}
-$('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('#ci').addEventListener('input',()=>{const r=$('#cr'),b=$('#cs'),has=$('#ci').value.trim().length>0;if(has&&!r.classList.contains('rdy')){r.classList.add('rdy');b.style.animation='pop .3s ease';setTimeout(()=>b.style.animation='',320)}else if(!has){r.classList.remove('rdy');b.style.animation=''}});
+$('#cs').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('#ci').addEventListener('input',updateSendReady);
 $('#cattach').onclick=()=>$('#chatfi').click();
 const chatlock=$('#chatlock');
 if(chatlock)chatlock.onclick=()=>authModal();
@@ -901,23 +938,38 @@ $('#chatfi').onchange=async e=>{
  const reader=new FileReader();
  reader.onload=()=>{
   const url=reader.result;
-  const d=document.createElement('div');
-  d.className='m u';
-  if(f.type.startsWith('image/')){
-   d.innerHTML='<img src="'+url+'" alt="'+esc(f.name)+'" style="max-width:100%;border-radius:6px;display:block">';
-  }else if(f.type.startsWith('audio/')){
-   d.innerHTML='<audio controls src="'+url+'" style="width:100%"></audio>';
-  }else{
-   d.textContent=f.name;
-  }
-  $('#cl').appendChild(d);
-  $('#cl').scrollTop=1e9;
-  hist.push({role:'user',content:'[Fichier importé : '+f.name+']'});
-  saveChat();
+  const item={name:f.name,type:f.type,url};
+  pending.push(item);
+  renderPreviews();
+  updateSendReady();
  };
  reader.readAsDataURL(f);
  e.target.value='';
 };
+function renderPreviews(){
+ const box=$('#cpreviews');if(!box)return;
+ box.innerHTML='';
+ pending.forEach((p,i)=>{
+  const d=document.createElement('div');
+  d.style.cssText='position:relative;border:1px solid var(--hov);border-radius:6px;overflow:hidden;background:var(--hov)';
+  if(p.type.startsWith('image/')){
+   d.innerHTML='<img src="'+p.url+'" style="width:64px;height:64px;object-fit:cover;display:block">';
+  }else{
+   d.innerHTML='<div style="width:64px;height:48px;display:grid;place-items:center;font-size:11px;padding:4px;text-align:center">'+esc(p.name.slice(0,12))+'</div>';
+  }
+  const x=document.createElement('button');
+  x.textContent='✕';x.style.cssText='position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#000;color:#fff;font-size:10px;line-height:1;border:0';
+  x.onclick=()=>{pending.splice(i,1);renderPreviews();updateSendReady()};
+  d.appendChild(x);
+  box.appendChild(d);
+ });
+}
+function updateSendReady(){
+ const has=$('#ci').value.trim().length>0||pending.length>0;
+ const r=$('#cr'),b=$('#cs');
+ if(has&&!r.classList.contains('rdy')){r.classList.add('rdy');b.style.animation='pop .3s ease';setTimeout(()=>b.style.animation='',320)}
+ else if(!has){r.classList.remove('rdy');b.style.animation=''}
+}
 if(gkey)loadModels();else cmsg('s','Entrez votre clé API Groq pour démarrer.');
 /* formules mathematiques (KaTeX) */
 async function kxLoad(){if(!document.getElementById('kxcss')){const l=document.createElement('link');l.id='kxcss';l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(l)}if(!window.katex)await loadLib('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js');if(!window.renderMathInElement)await loadLib('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js')}
